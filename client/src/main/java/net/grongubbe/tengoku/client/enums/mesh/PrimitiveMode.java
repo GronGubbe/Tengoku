@@ -1,4 +1,4 @@
-package net.grongubbe.tengoku.client.material;
+package net.grongubbe.tengoku.client.enums.mesh;
 
 public enum PrimitiveMode {
     POINTS,

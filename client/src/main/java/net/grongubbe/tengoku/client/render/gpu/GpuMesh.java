@@ -1,7 +1,7 @@
 package net.grongubbe.tengoku.client.render.gpu;
 
 import net.grongubbe.tengoku.client.asset.assets.MeshAsset;
-import net.grongubbe.tengoku.client.material.PrimitiveMode;
+import net.grongubbe.tengoku.client.enums.mesh.PrimitiveMode;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL20C.glEnableVertexAttribArray;

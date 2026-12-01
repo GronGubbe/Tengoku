@@ -1,4 +1,4 @@
-package net.grongubbe.tengoku.client.material;
+package net.grongubbe.tengoku.client.enums.material;
 
 public enum AlphaMode {
     OPAQUE,

@@ -5,9 +5,12 @@ import net.grongubbe.tengoku.client.asset.assets.MaterialAsset;
 import net.grongubbe.tengoku.client.asset.assets.MeshAsset;
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
+import net.grongubbe.tengoku.client.enums.texture.MagFilter;
+import net.grongubbe.tengoku.client.enums.texture.MinFilter;
+import net.grongubbe.tengoku.client.enums.texture.WrapMode;
 import net.grongubbe.tengoku.client.image.ImageDecoder;
-import net.grongubbe.tengoku.client.material.AlphaMode;
-import net.grongubbe.tengoku.client.material.PrimitiveMode;
+import net.grongubbe.tengoku.client.enums.material.AlphaMode;
+import net.grongubbe.tengoku.client.enums.mesh.PrimitiveMode;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.joml.Matrix4f;
@@ -211,38 +214,38 @@ class GltfImporter {
     private void applySampler(JsonObject sampler, TextureAsset.Builder builder) {
         if (sampler.has("magFilter")) {
             switch (sampler.get("magFilter").getAsInt()) {
-                case 9728 -> builder.magFilter(TextureAsset.MagFilter.NEAREST);
-                case 9729 -> builder.magFilter(TextureAsset.MagFilter.LINEAR);
+                case 9728 -> builder.magFilter(MagFilter.NEAREST);
+                case 9729 -> builder.magFilter(MagFilter.LINEAR);
                 default -> throw new IllegalArgumentException("Illegal magFilter: " + sampler.get("magFilter").getAsInt());
             }
         }
 
         if (sampler.has("minFilter")) {
             switch (sampler.get("minFilter").getAsInt()) {
-                case 9728 -> builder.minFilter(TextureAsset.MinFilter.NEAREST);
-                case 9729 -> builder.minFilter(TextureAsset.MinFilter.LINEAR);
-                case 9984 -> builder.minFilter(TextureAsset.MinFilter.NEAREST_MIPMAP_NEAREST);
-                case 9985 -> builder.minFilter(TextureAsset.MinFilter.LINEAR_MIPMAP_NEAREST);
-                case 9986 -> builder.minFilter(TextureAsset.MinFilter.NEAREST_MIPMAP_LINEAR);
-                case 9987 -> builder.minFilter(TextureAsset.MinFilter.LINEAR_MIPMAP_LINEAR);
+                case 9728 -> builder.minFilter(MinFilter.NEAREST);
+                case 9729 -> builder.minFilter(MinFilter.LINEAR);
+                case 9984 -> builder.minFilter(MinFilter.NEAREST_MIPMAP_NEAREST);
+                case 9985 -> builder.minFilter(MinFilter.LINEAR_MIPMAP_NEAREST);
+                case 9986 -> builder.minFilter(MinFilter.NEAREST_MIPMAP_LINEAR);
+                case 9987 -> builder.minFilter(MinFilter.LINEAR_MIPMAP_LINEAR);
                 default -> throw new IllegalArgumentException("Illegal minFilter: " + sampler.get("minFilter").getAsInt());
             }
         }
 
         if (sampler.has("wrapS")) {
             switch (sampler.get("wrapS").getAsInt()) {
-                case 33071 -> builder.horizontalWrap(TextureAsset.WrapMode.CLAMP_TO_EDGE);
-                case 33648 -> builder.horizontalWrap(TextureAsset.WrapMode.MIRRORED_REPEAT);
-                case 10497 -> builder.horizontalWrap(TextureAsset.WrapMode.REPEAT);
+                case 33071 -> builder.horizontalWrap(WrapMode.CLAMP_TO_EDGE);
+                case 33648 -> builder.horizontalWrap(WrapMode.MIRRORED_REPEAT);
+                case 10497 -> builder.horizontalWrap(WrapMode.REPEAT);
                 default -> throw new IllegalArgumentException("Illegal wrapS: " + sampler.get("wrapS").getAsInt());
             }
         }
 
         if (sampler.has("wrapT")) {
             switch (sampler.get("wrapT").getAsInt()) {
-                case 33071 -> builder.verticalWrap(TextureAsset.WrapMode.CLAMP_TO_EDGE);
-                case 33648 -> builder.verticalWrap(TextureAsset.WrapMode.MIRRORED_REPEAT);
-                case 10497 -> builder.verticalWrap(TextureAsset.WrapMode.REPEAT);
+                case 33071 -> builder.verticalWrap(WrapMode.CLAMP_TO_EDGE);
+                case 33648 -> builder.verticalWrap(WrapMode.MIRRORED_REPEAT);
+                case 10497 -> builder.verticalWrap(WrapMode.REPEAT);
                 default -> throw new IllegalArgumentException("Illegal wrapT: " + sampler.get("wrapT").getAsInt());
             }
         }

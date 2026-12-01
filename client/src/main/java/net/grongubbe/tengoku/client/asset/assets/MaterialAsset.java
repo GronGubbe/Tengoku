@@ -1,7 +1,7 @@
 package net.grongubbe.tengoku.client.asset.assets;
 
 import net.grongubbe.tengoku.client.asset.IAsset;
-import net.grongubbe.tengoku.client.material.AlphaMode;
+import net.grongubbe.tengoku.client.enums.material.AlphaMode;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 

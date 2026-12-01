@@ -1,7 +1,7 @@
 package net.grongubbe.tengoku.client.asset.assets;
 
 import net.grongubbe.tengoku.client.asset.IAsset;
-import net.grongubbe.tengoku.client.material.PrimitiveMode;
+import net.grongubbe.tengoku.client.enums.mesh.PrimitiveMode;
 
 import java.util.HashMap;
 import java.util.Map;

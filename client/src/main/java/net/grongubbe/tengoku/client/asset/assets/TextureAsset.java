@@ -1,6 +1,9 @@
 package net.grongubbe.tengoku.client.asset.assets;
 
 import net.grongubbe.tengoku.client.asset.IAsset;
+import net.grongubbe.tengoku.client.enums.texture.MagFilter;
+import net.grongubbe.tengoku.client.enums.texture.MinFilter;
+import net.grongubbe.tengoku.client.enums.texture.WrapMode;
 
 import java.util.Objects;
 
@@ -143,25 +146,5 @@ public class TextureAsset implements IAsset {
 
             return new TextureAsset(this);
         }
-    }
-
-    public enum MagFilter {
-        NEAREST,
-        LINEAR
-    }
-
-    public enum MinFilter {
-        NEAREST,
-        LINEAR,
-        NEAREST_MIPMAP_NEAREST,
-        LINEAR_MIPMAP_NEAREST,
-        NEAREST_MIPMAP_LINEAR,
-        LINEAR_MIPMAP_LINEAR
-    }
-
-    public enum WrapMode {
-        CLAMP_TO_EDGE,
-        MIRRORED_REPEAT,
-        REPEAT
     }
 }

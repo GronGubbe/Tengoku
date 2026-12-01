@@ -3,7 +3,7 @@ package net.grongubbe.tengoku.client.render.gpu;
 import net.grongubbe.tengoku.client.asset.assets.MaterialAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
 import net.grongubbe.tengoku.client.image.ImageDecoder;
-import net.grongubbe.tengoku.client.material.AlphaMode;
+import net.grongubbe.tengoku.client.enums.material.AlphaMode;
 import net.grongubbe.tengoku.common.io.ResourceLoader;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -133,7 +133,7 @@ public class GpuMaterial implements AutoCloseable {
     }
 
     public void bind(GpuShader shader) {
-//        shader.setUniform(Uniforms.BASE_COLOR_FACTOR, baseColorFactor);
+        shader.setUniform(Uniforms.BASE_COLOR_FACTOR, baseColorFactor);
         shader.setUniform(Uniforms.BASE_COLOR_TEXTURE, 0);
         baseColorTexture.bind(0);
     }

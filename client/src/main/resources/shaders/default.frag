@@ -8,5 +8,5 @@ uniform vec4 uBaseColorFactor;
 uniform sampler2D uBaseColorTexture;
 
 void main() {
-    oColor = texture(uBaseColorTexture, vTexCoord);
+    oColor = texture(uBaseColorTexture, vTexCoord) * uBaseColorFactor;
 }
