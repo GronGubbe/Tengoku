@@ -1,6 +1,7 @@
 package net.grongubbe.tengoku.client.render.gpu;
 
 import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -88,15 +89,7 @@ public final class GpuShader implements AutoCloseable {
     }
 
     private int getUniformLocation(String name) {
-        return uniforms.computeIfAbsent(name, _ -> {
-            int location = glGetUniformLocation(programId, name);
-
-            if (location == -1) {
-                throw new IllegalStateException("Couldn't find a uniform named '" + name + "' on shader: " + programId);
-            }
-
-            return location;
-        });
+        return uniforms.computeIfAbsent(name, _ -> glGetUniformLocation(programId, name));
     }
 
     public void setUniform(String name, int value) {
@@ -113,6 +106,16 @@ public final class GpuShader implements AutoCloseable {
 
     public void setUniform(String name, Vector4f vector) {
         glUniform4f(getUniformLocation(name), vector.x, vector.y, vector.z, vector.w);
+    }
+
+    public void setUniform(String name, Matrix3f matrix) {
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            FloatBuffer floatbuffer = memoryStack.mallocFloat(9);
+
+            matrix.get(floatbuffer);
+
+            glUniformMatrix3fv(getUniformLocation(name), false, floatbuffer);
+        }
     }
 
     public void setUniform(String name, Matrix4f matrix) {

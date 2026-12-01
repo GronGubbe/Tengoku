@@ -19,9 +19,13 @@ public class GpuMesh implements AutoCloseable {
 
     private final int primitiveMode;
 
-    private GpuMesh(float[] positions, float[] texCoords, int[] indices, PrimitiveMode primitiveMode) {
+    private GpuMesh(float[] positions, float[] normals, float[] texCoords, int[] indices, PrimitiveMode primitiveMode) {
         if (positions.length % 3 != 0) {
             throw new IllegalArgumentException("Positions length must be a multiple of 3");
+        }
+
+        if (normals.length != positions.length) {
+            throw new IllegalArgumentException("Normals length must be equal to positions.length");
         }
 
         if (texCoords.length != (positions.length / 3) * 2) {
@@ -29,17 +33,19 @@ public class GpuMesh implements AutoCloseable {
         }
 
         vao = new VertexArrayObject();
-        vbo = new VertexBufferObject(positions, texCoords);
+        vbo = new VertexBufferObject(positions, normals, texCoords);
 
         this.vertexCount = positions.length / 3;
 
         vao.bind();
         vbo.bind();
 
-        glVertexAttribPointer(0, 3, GL_FLOAT, false, 5 * Float.BYTES, 0L);
-        glVertexAttribPointer(1, 2, GL_FLOAT, false, 5 * Float.BYTES, 3L * Float.BYTES);
+        glVertexAttribPointer(0, 3, GL_FLOAT, false, 8 * Float.BYTES, 0L);
+        glVertexAttribPointer(1, 3, GL_FLOAT, false, 8 * Float.BYTES, 3L * Float.BYTES);
+        glVertexAttribPointer(2, 2, GL_FLOAT, false, 8 * Float.BYTES, 6L * Float.BYTES);
         glEnableVertexAttribArray(0);
         glEnableVertexAttribArray(1);
+        glEnableVertexAttribArray(2);
 
         if (indices != null) {
             hasIndices = true;
@@ -68,7 +74,7 @@ public class GpuMesh implements AutoCloseable {
     }
 
     public static GpuMesh fromMeshAsset(MeshAsset meshAsset) {
-        return new GpuMesh(meshAsset.getPositions(), meshAsset.getTextureCoordinates().get(0), meshAsset.getIndices(), meshAsset.getPrimitiveMode());
+        return new GpuMesh(meshAsset.getPositions(), meshAsset.getNormals(), meshAsset.getTextureCoordinates().get(0), meshAsset.getIndices(), meshAsset.getPrimitiveMode());
     }
 
     public void bind() {

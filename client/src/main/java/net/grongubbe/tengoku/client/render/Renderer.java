@@ -6,6 +6,7 @@ import net.grongubbe.tengoku.client.render.gpu.GpuMesh;
 import net.grongubbe.tengoku.client.render.gpu.GpuShader;
 import net.grongubbe.tengoku.client.render.gpu.Uniforms;
 import net.grongubbe.tengoku.common.io.FileIO;
+import org.joml.Matrix3f;
 import org.lwjgl.opengl.GL;
 
 import java.io.IOException;
@@ -51,6 +52,7 @@ public class Renderer implements AutoCloseable {
             GpuMaterial gpuMaterial = renderInstance.gpuMaterial();
 
             shader.setUniform(Uniforms.MODEL, renderInstance.modelMatrix());
+            shader.setUniform(Uniforms.NORMAL_MATRIX, new Matrix3f(renderInstance.modelMatrix()).invert().transpose());
 
             gpuMaterial.bind(shader);
             gpuMesh.bind();
