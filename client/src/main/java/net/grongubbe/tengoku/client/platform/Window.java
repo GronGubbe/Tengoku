@@ -21,6 +21,7 @@ public final class Window implements AutoCloseable {
         LOGGER.debug("Creating new window: Title:{}, Width:{}, Height:{}, Vsync:{}", title, width, height, vsync);
 
         GLFW.glfwDefaultWindowHints();
+        GLFW.glfwWindowHint(GLFW.GLFW_SRGB_CAPABLE, GLFW.GLFW_TRUE);
 
         this.handle = GLFW.glfwCreateWindow(width, height, title, 0L, 0L);
 

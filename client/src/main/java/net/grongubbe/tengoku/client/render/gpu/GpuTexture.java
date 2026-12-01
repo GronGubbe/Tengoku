@@ -15,7 +15,7 @@ import static org.lwjgl.opengl.GL30C.glGenerateMipmap;
 public class GpuTexture implements AutoCloseable {
     private final int textureId;
 
-    private GpuTexture(byte[] pixelData, int width, int height, int magFilter, int minFilter, int wrapS, int wrapT) {
+    private GpuTexture(byte[] pixelData, int width, int height, int magFilter, int minFilter, int wrapS, int wrapT, int internalFormat) {
         textureId = glGenTextures();
 
         try {
@@ -29,7 +29,7 @@ public class GpuTexture implements AutoCloseable {
 
             try {
                 pixelBuffer.put(pixelData).flip();
-                glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixelBuffer);
+                glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixelBuffer);
             } finally {
                 MemoryUtil.memFree(pixelBuffer);
             }
@@ -59,7 +59,7 @@ public class GpuTexture implements AutoCloseable {
         }
     }
 
-    public static GpuTexture fromTextureAsset(TextureAsset textureAsset) {
+    public static GpuTexture fromTextureAsset(TextureAsset textureAsset, int internalFormat) {
         int magFilter = switch (textureAsset.getMagFilter()) {
             case NEAREST -> GL_NEAREST;
             case LINEAR -> GL_LINEAR;
@@ -86,7 +86,7 @@ public class GpuTexture implements AutoCloseable {
             case REPEAT -> GL_REPEAT;
         };
 
-        return new GpuTexture(textureAsset.getPixelData(), textureAsset.getWidth(), textureAsset.getHeight(), magFilter, minFilter, wrapS, wrapT);
+        return new GpuTexture(textureAsset.getPixelData(), textureAsset.getWidth(), textureAsset.getHeight(), magFilter, minFilter, wrapS, wrapT, internalFormat);
     }
 
     public void bind(int textureUnit) {

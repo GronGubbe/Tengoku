@@ -10,6 +10,9 @@ import org.joml.Vector4f;
 
 import java.io.IOException;
 
+import static org.lwjgl.opengl.GL11C.GL_RGBA8;
+import static org.lwjgl.opengl.GL21C.GL_SRGB8_ALPHA8;
+
 public class GpuMaterial implements AutoCloseable {
     private final Vector4f baseColorFactor;
     private final GpuTexture baseColorTexture;
@@ -92,12 +95,12 @@ public class GpuMaterial implements AutoCloseable {
 
         try {
             baseColorTexture = materialAsset.getBaseColorTexture() != null
-                    ? createTexture(materialAsset.getBaseColorTexture())
+                    ? createTexture(materialAsset.getBaseColorTexture(), GL_SRGB8_ALPHA8)
                     : createDefaultBaseColorTexture();
-            metallicRoughnessTexture = createTexture(materialAsset.getMetallicRoughnessTexture());
-            normalTexture = createTexture(materialAsset.getNormalTexture());
-            occlusionTexture = createTexture(materialAsset.getOcclusionTexture());
-            emissiveTexture = createTexture(materialAsset.getEmissiveTexture());
+            metallicRoughnessTexture = createTexture(materialAsset.getMetallicRoughnessTexture(), GL_RGBA8);
+            normalTexture = createTexture(materialAsset.getNormalTexture(), GL_RGBA8);
+            occlusionTexture = createTexture(materialAsset.getOcclusionTexture(), GL_RGBA8);
+            emissiveTexture = createTexture(materialAsset.getEmissiveTexture(), GL_SRGB8_ALPHA8);
 
             return new GpuMaterial(
                     materialAsset.getBaseColorFactor(),
@@ -138,8 +141,8 @@ public class GpuMaterial implements AutoCloseable {
         baseColorTexture.bind(0);
     }
 
-    private static GpuTexture createTexture(TextureAsset textureAsset) {
-        return textureAsset == null ? null : GpuTexture.fromTextureAsset(textureAsset);
+    private static GpuTexture createTexture(TextureAsset textureAsset, int internalFormat) {
+        return textureAsset == null ? null : GpuTexture.fromTextureAsset(textureAsset, internalFormat);
     }
 
     private static GpuTexture createDefaultBaseColorTexture() {
@@ -152,7 +155,7 @@ public class GpuMaterial implements AutoCloseable {
         }
 
         TextureAsset textureAsset = TextureAsset.builder().width(decodedImage.width()).height(decodedImage.height()).pixelData(decodedImage.pixelData()).build();
-        return createTexture(textureAsset);
+        return createTexture(textureAsset, GL_SRGB8_ALPHA8);
     }
 
     private static void closeTextures(GpuTexture... textures) {

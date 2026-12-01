@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.List;
 
 import static org.lwjgl.opengl.GL15C.*;
+import static org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER_SRGB;
 
 public class Renderer implements AutoCloseable {
     private final GpuShader shader;
@@ -19,6 +20,7 @@ public class Renderer implements AutoCloseable {
     public Renderer() {
         GL.createCapabilities();
         glEnable(GL_DEPTH_TEST);
+        glEnable(GL_FRAMEBUFFER_SRGB);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
         ShaderAsset shaderAsset;
