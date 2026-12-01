@@ -66,7 +66,7 @@ public class Tengoku implements Runnable, AutoCloseable {
         ModelAsset modelAsset;
 
         try {
-            modelAsset = glbLoader.load("models/cube.glb");
+            modelAsset = glbLoader.load("models/goblet.glb");
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -75,7 +75,7 @@ public class Tengoku implements Runnable, AutoCloseable {
 
         TransformComponent transform1 = new TransformComponent();
 
-        transform1.setPosition(0.0f, 0.25f, 0.0f);
+        transform1.setPosition(0.0f, -0.25f, 0.0f);
         transform1.setScale(0.25f);
 
         transform1.setRotation(new Quaternionf().rotateXYZ(

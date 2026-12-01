@@ -1,6 +1,7 @@
 package net.grongubbe.tengoku.client.asset.assets;
 
 import net.grongubbe.tengoku.client.asset.IAsset;
+import net.grongubbe.tengoku.client.material.PrimitiveMode;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -145,15 +146,5 @@ public class MeshAsset implements IAsset {
 
             return new MeshAsset(this);
         }
-    }
-
-    public enum PrimitiveMode {
-        POINTS,
-        LINES,
-        LINE_LOOP,
-        LINE_STRIP,
-        TRIANGLES,
-        TRIANGLE_STRIP,
-        TRIANGLE_FAN
     }
 }

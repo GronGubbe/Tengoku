@@ -5,6 +5,9 @@ public final class Uniforms {
     public static final String VIEW = "uView";
     public static final String PROJECTION = "uProjection";
 
+    public static final String BASE_COLOR_FACTOR = "uBaseColorFactor";
+    public static final String BASE_COLOR_TEXTURE = "uBaseColorTexture";
+
     private Uniforms() {
     }
 }

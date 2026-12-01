@@ -1,6 +1,6 @@
 package net.grongubbe.tengoku.client.render.gpu;
 
-import org.lwjgl.BufferUtils;
+import org.lwjgl.system.MemoryUtil;
 
 import java.nio.FloatBuffer;
 
@@ -9,15 +9,30 @@ import static org.lwjgl.opengl.GL15C.*;
 public class VertexBufferObject implements AutoCloseable {
     private final int vbo;
 
-    public VertexBufferObject(float[] vertices) {
+    public VertexBufferObject(float[] positions, float[] texCoords) {
         vbo = glGenBuffers();
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
-        FloatBuffer buffer = BufferUtils.createFloatBuffer(vertices.length);
-        buffer.put(vertices);
+        int vertexCount = positions.length / 3;
+
+        FloatBuffer buffer = MemoryUtil.memAllocFloat(vertexCount * 5);
+
+        for (int i = 0; i < vertexCount; i++) {
+            int positionIndex = i * 3;
+            int texCoordIndex = i * 2;
+
+            buffer.put(positions[positionIndex]);
+            buffer.put(positions[positionIndex + 1]);
+            buffer.put(positions[positionIndex + 2]);
+
+            buffer.put(texCoords[texCoordIndex]);
+            buffer.put(texCoords[texCoordIndex + 1]);
+        }
+
         buffer.flip();
 
         glBufferData(GL_ARRAY_BUFFER, buffer, GL_STATIC_DRAW);
+        MemoryUtil.memFree(buffer);
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
 

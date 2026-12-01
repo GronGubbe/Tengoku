@@ -1,6 +1,7 @@
 package net.grongubbe.tengoku.client.render.gpu;
 
 import net.grongubbe.tengoku.client.asset.assets.MeshAsset;
+import net.grongubbe.tengoku.client.material.PrimitiveMode;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL20C.glEnableVertexAttribArray;
@@ -18,17 +19,27 @@ public class GpuMesh implements AutoCloseable {
 
     private final int primitiveMode;
 
-    private GpuMesh(float[] positions, int[] indices, MeshAsset.PrimitiveMode primitiveMode) {
+    private GpuMesh(float[] positions, float[] texCoords, int[] indices, PrimitiveMode primitiveMode) {
+        if (positions.length % 3 != 0) {
+            throw new IllegalArgumentException("Positions length must be a multiple of 3");
+        }
+
+        if (texCoords.length != (positions.length / 3) * 2) {
+            throw new IllegalArgumentException("Texture coordinates length must be equal to (positions.length / 3) * 2");
+        }
+
         vao = new VertexArrayObject();
-        vbo = new VertexBufferObject(positions);
+        vbo = new VertexBufferObject(positions, texCoords);
 
         this.vertexCount = positions.length / 3;
 
         vao.bind();
         vbo.bind();
 
-        glVertexAttribPointer(0, 3, GL_FLOAT, false, 0, 0L);
+        glVertexAttribPointer(0, 3, GL_FLOAT, false, 5 * Float.BYTES, 0L);
+        glVertexAttribPointer(1, 2, GL_FLOAT, false, 5 * Float.BYTES, 3L * Float.BYTES);
         glEnableVertexAttribArray(0);
+        glEnableVertexAttribArray(1);
 
         if (indices != null) {
             hasIndices = true;
@@ -57,7 +68,7 @@ public class GpuMesh implements AutoCloseable {
     }
 
     public static GpuMesh fromMeshAsset(MeshAsset meshAsset) {
-        return new GpuMesh(meshAsset.getPositions(), meshAsset.getIndices(), meshAsset.getPrimitiveMode());
+        return new GpuMesh(meshAsset.getPositions(), meshAsset.getTextureCoordinates().get(0), meshAsset.getIndices(), meshAsset.getPrimitiveMode());
     }
 
     public void bind() {

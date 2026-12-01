@@ -1,9 +1,12 @@
 #version 330 core
 
-uniform vec4 uBaseColorFactor;
+in vec2 vTexCoord;
 
-out vec4 fragmentColor;
+out vec4 oColor;
+
+uniform vec4 uBaseColorFactor;
+uniform sampler2D uBaseColorTexture;
 
 void main() {
-    fragmentColor = uBaseColorFactor;
+    oColor = texture(uBaseColorTexture, vTexCoord);
 }

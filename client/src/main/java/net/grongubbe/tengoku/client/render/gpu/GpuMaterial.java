@@ -2,9 +2,13 @@ package net.grongubbe.tengoku.client.render.gpu;
 
 import net.grongubbe.tengoku.client.asset.assets.MaterialAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
+import net.grongubbe.tengoku.client.image.ImageDecoder;
 import net.grongubbe.tengoku.client.material.AlphaMode;
+import net.grongubbe.tengoku.common.io.ResourceLoader;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+
+import java.io.IOException;
 
 public class GpuMaterial implements AutoCloseable {
     private final Vector4f baseColorFactor;
@@ -87,7 +91,9 @@ public class GpuMaterial implements AutoCloseable {
         GpuTexture emissiveTexture = null;
 
         try {
-            baseColorTexture = createTexture(materialAsset.getBaseColorTexture());
+            baseColorTexture = materialAsset.getBaseColorTexture() != null
+                    ? createTexture(materialAsset.getBaseColorTexture())
+                    : createDefaultBaseColorTexture();
             metallicRoughnessTexture = createTexture(materialAsset.getMetallicRoughnessTexture());
             normalTexture = createTexture(materialAsset.getNormalTexture());
             occlusionTexture = createTexture(materialAsset.getOcclusionTexture());
@@ -127,11 +133,26 @@ public class GpuMaterial implements AutoCloseable {
     }
 
     public void bind(GpuShader shader) {
-        shader.setUniform("uBaseColorFactor", baseColorFactor);
+//        shader.setUniform(Uniforms.BASE_COLOR_FACTOR, baseColorFactor);
+        shader.setUniform(Uniforms.BASE_COLOR_TEXTURE, 0);
+        baseColorTexture.bind(0);
     }
 
     private static GpuTexture createTexture(TextureAsset textureAsset) {
         return textureAsset == null ? null : GpuTexture.fromTextureAsset(textureAsset);
+    }
+
+    private static GpuTexture createDefaultBaseColorTexture() {
+        ImageDecoder.DecodedImage decodedImage;
+
+        try {
+            decodedImage = ImageDecoder.decodeImage(ResourceLoader.readBytes("textures/defaultBaseColorTexture.png"));
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load default base color texture", e);
+        }
+
+        TextureAsset textureAsset = TextureAsset.builder().width(decodedImage.width()).height(decodedImage.height()).pixelData(decodedImage.pixelData()).build();
+        return createTexture(textureAsset);
     }
 
     private static void closeTextures(GpuTexture... textures) {
