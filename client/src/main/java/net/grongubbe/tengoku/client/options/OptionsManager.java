@@ -84,7 +84,8 @@ public class OptionsManager {
         try {
             FileIO.writeString(path, gson.toJson(jsonObject));
         } catch (Exception e) {
-            throw new RuntimeException("Failed to write options", e); // TODO: Better logging later
+            LOGGER.error("Failed to write options to {}", path, e);
+            throw new RuntimeException("Failed to write options", e);
         }
     }
 }

@@ -6,9 +6,17 @@ public class ElementBufferObject implements AutoCloseable {
     private final int ebo;
 
     public ElementBufferObject(int[] indices) {
-        ebo = glGenBuffers();
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices, GL_STATIC_DRAW); // TODO: use try-catch here
+        int buffer = glGenBuffers();
+
+        try {
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, buffer);
+            glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices, GL_STATIC_DRAW);
+        } catch (RuntimeException | Error e) {
+            glDeleteBuffers(buffer);
+            throw e;
+        }
+
+        ebo = buffer;
     }
 
     @Override
