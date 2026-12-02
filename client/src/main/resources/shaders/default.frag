@@ -6,6 +6,8 @@ in vec3 vWorldPosition;
 
 out vec4 oColor;
 
+uniform vec3 uCameraPosition;
+
 uniform vec3 uLightPosition;
 uniform vec3 uLightColor;
 uniform float uLightIntensity;
@@ -26,12 +28,22 @@ void main() {
     vec3 lightDirection = lightOffset / safeDistance;
     float diffuseIntensity = max(dot(normal, lightDirection), 0.0);
 
+    vec3 viewDirection = normalize(uCameraPosition - vWorldPosition);
+    vec3 halfwayDirection = normalize(lightDirection + viewDirection);
+    float specularIntensity = 0.0;
+
+    if (diffuseIntensity > 0.0) {
+        float specularAlignment = max(dot(normal, halfwayDirection), 0.0);
+        specularIntensity = pow(specularAlignment, 32.0);
+    }
+
     vec4 baseColor = texture(uBaseColorTexture, vTexCoord) * uBaseColorFactor;
 
     vec3 ambient = vec3(uAmbientIntensity);
     vec3 diffuse = uLightColor * uLightIntensity * diffuseIntensity * attenuation;
+    vec3 specular = uLightColor * uLightIntensity * specularIntensity * attenuation;
 
-    vec3 litColor = baseColor.rgb * (ambient + diffuse);
+    vec3 litColor = baseColor.rgb * (ambient + diffuse) + specular;
 
     oColor = vec4(litColor, baseColor.a);
 }

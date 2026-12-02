@@ -45,6 +45,7 @@ public class Renderer implements AutoCloseable {
 
         shader.setUniform(Uniforms.VIEW, renderFrame.cameraData().viewMatrix());
         shader.setUniform(Uniforms.PROJECTION, renderFrame.cameraData().projectionMatrix());
+        shader.setUniform(Uniforms.CAMERA_POSITION, renderFrame.cameraData().position());
 
         PointLightData light = renderFrame.pointLightData().getFirst();
 
