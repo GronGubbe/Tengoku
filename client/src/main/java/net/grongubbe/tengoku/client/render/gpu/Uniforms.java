@@ -15,6 +15,10 @@ public final class Uniforms {
     public static final String BASE_COLOR_FACTOR = "uBaseColorFactor";
     public static final String BASE_COLOR_TEXTURE = "uBaseColorTexture";
 
+    public static final String METALLIC_FACTOR = "uMetallicFactor";
+    public static final String ROUGHNESS_FACTOR = "uRoughnessFactor";
+    public static final String METALLIC_ROUGHNESS_TEXTURE = "uMetallicRoughnessTexture";
+
     private Uniforms() {
     }
 }

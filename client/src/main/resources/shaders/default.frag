@@ -1,5 +1,6 @@
 #version 330 core
 
+#define PI 3.14159265359
 #define MAX_POINT_LIGHTS 16
 
 in vec3 vNormal;
@@ -24,17 +25,61 @@ uniform float uAmbientIntensity;
 uniform vec4 uBaseColorFactor;
 uniform sampler2D uBaseColorTexture;
 
+uniform float uMetallicFactor;
+uniform float uRoughnessFactor;
+uniform sampler2D uMetallicRoughnessTexture;
+
+vec3 fresnelSchlick(float cosTheta, vec3 F0) {
+    float factor = pow(1.0 - clamp(cosTheta, 0.0, 1.0), 5.0);
+
+    return F0 + (1.0 - F0) * factor;
+}
+
+float distributionGGX(vec3 normal, vec3 halfwayDirection, float roughness) {
+    float a = roughness * roughness;
+    float a2 = a * a;
+
+    float NdotH = max(dot(normal, halfwayDirection), 0.0);
+
+    float denominator = NdotH * NdotH * (a2 - 1.0) + 1.0;
+
+    return a2 / (PI * denominator * denominator);
+}
+
+float geometrySchlickGGX(float NdotX, float roughness) {
+    float r = roughness + 1.0;
+    float k = (r * r) / 8.0;
+
+    return NdotX / (NdotX * (1.0 - k) + k);
+}
+
+float geometrySmith(float NdotV, float NdotL, float roughness) {
+    float geometryView = geometrySchlickGGX(NdotV, roughness);
+    float geometryLight = geometrySchlickGGX(NdotL, roughness);
+
+    return geometryView * geometryLight;
+}
+
 void main() {
+    vec4 baseColor = texture(uBaseColorTexture, vTexCoord) * uBaseColorFactor;
+
+    vec4 metallicRoughness = texture(uMetallicRoughnessTexture, vTexCoord);
+
+    float metallic = clamp(uMetallicFactor * metallicRoughness.b, 0.0, 1.0);
+    float roughness = clamp(uRoughnessFactor * metallicRoughness.g, 0.04, 1.0);
+
     vec3 normal = normalize(vNormal);
     vec3 viewDirection = normalize(uCameraPosition - vWorldPosition);
 
-    vec4 baseColor = texture(uBaseColorTexture, vTexCoord) * uBaseColorFactor;
+    float NdotV = max(dot(normal, viewDirection), 0.0);
 
-    vec3 ambient = vec3(uAmbientIntensity);
-    vec3 diffuse = vec3(0.0);
-    vec3 specular = vec3(0.0);
+    vec3 F0 = mix(vec3(0.04), baseColor.rgb, metallic);
 
-    for (int i = 0; i < uPointLightCount; i++) {
+    vec3 totalLighting = vec3(0.0);
+
+    int lightCount = clamp(uPointLightCount, 0, MAX_POINT_LIGHTS);
+
+    for (int i = 0; i < lightCount; i++) {
         PointLight light = uPointLights[i];
 
         vec3 lightOffset = light.position - vWorldPosition;
@@ -42,24 +87,37 @@ void main() {
         float lightDistance = length(lightOffset);
         float safeDistance = max(lightDistance, 0.001);
 
-        float attenuation = 1.0 / (safeDistance * safeDistance);
         vec3 lightDirection = lightOffset / safeDistance;
 
-        float diffuseIntensity = max(dot(normal, lightDirection), 0.0);
+        float NdotL = max(dot(normal, lightDirection), 0.0);
 
-        vec3 halfwayDirection = normalize(lightDirection + viewDirection);
-        float specularIntensity = 0.0;
-
-        if (diffuseIntensity > 0.0) {
-            float specularAlignment = max(dot(normal, halfwayDirection), 0.0);
-            specularIntensity = pow(specularAlignment, 32.0);
+        if (NdotL <= 0.0) {
+            continue;
         }
 
-        diffuse += light.color * light.intensity * diffuseIntensity * attenuation;
-        specular += light.color * light.intensity * specularIntensity * attenuation;
+        vec3 halfwayDirection = normalize(viewDirection + lightDirection);
+
+        float cosTheta = max(dot(halfwayDirection, viewDirection), 0.0);
+
+        vec3 F = fresnelSchlick(cosTheta, F0);
+        vec3 kD = (1.0 - F) * (1.0 - metallic);
+
+        vec3 numerator = distributionGGX(normal, halfwayDirection, roughness) * F * geometrySmith(NdotV, NdotL, roughness);
+        float denominator = max(4.0 * NdotV * NdotL, 0.0001);
+
+        vec3 specularBRDF = numerator / denominator;
+        vec3 diffuseBRDF = kD * baseColor.rgb / PI;
+
+        float attenuation = 1.0 / (safeDistance * safeDistance);
+        vec3 radiance = light.color * light.intensity * attenuation;
+
+        vec3 directLighting = (diffuseBRDF + specularBRDF) * radiance * NdotL;
+
+        totalLighting += directLighting;
     }
 
-    vec3 litColor = baseColor.rgb * (ambient + diffuse) + specular;
+    vec3 ambientLighting = baseColor.rgb * uAmbientIntensity;
+    vec3 finalColor = ambientLighting + totalLighting;
 
-    oColor = vec4(litColor, baseColor.a);
+    oColor = vec4(finalColor, baseColor.a);
 }

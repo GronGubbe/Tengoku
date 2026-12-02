@@ -139,6 +139,11 @@ public class GpuMaterial implements AutoCloseable {
         shader.setUniform(Uniforms.BASE_COLOR_FACTOR, baseColorFactor);
         shader.setUniform(Uniforms.BASE_COLOR_TEXTURE, 0);
         baseColorTexture.bind(0);
+
+        shader.setUniform(Uniforms.METALLIC_FACTOR, metallicFactor);
+        shader.setUniform(Uniforms.ROUGHNESS_FACTOR, roughnessFactor);
+        shader.setUniform(Uniforms.METALLIC_ROUGHNESS_TEXTURE, 1);
+        metallicRoughnessTexture.bind(1);
     }
 
     private static GpuTexture createTexture(TextureAsset textureAsset, int internalFormat) {

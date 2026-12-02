@@ -62,8 +62,8 @@ public class Tengoku implements Runnable, AutoCloseable {
         createCamera();
         createObject();
 
-        createLight(new Vector3f(2.0f, 2.0f, 0.0f), new Vector3f(1.0f, 0.0f, 0.0f));
-        createLight(new Vector3f(-2.0f, 2.0f, 0.0f), new Vector3f(0.0f, 0.0f, 1.0f));
+        createLight(new Vector3f(0.0f, 0.25f, 2.0f), new Vector3f(1.0f, 1.0f, 1.0f));
+//        createLight(new Vector3f(-2.0f, 2.0f, 0.0f), new Vector3f(1.0f, 1.0f, 1.0f));
     }
 
     private void createCamera() {
