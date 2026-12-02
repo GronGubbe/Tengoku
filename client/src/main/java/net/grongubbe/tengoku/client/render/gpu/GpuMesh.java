@@ -19,33 +19,39 @@ public class GpuMesh implements AutoCloseable {
 
     private final int primitiveMode;
 
-    private GpuMesh(float[] positions, float[] normals, float[] texCoords, int[] indices, PrimitiveMode primitiveMode) {
+    private GpuMesh(float[] positions, float[] normals, float[] texCoords, float[] tangents, int[] indices, PrimitiveMode primitiveMode) {
         if (positions.length % 3 != 0) {
             throw new IllegalArgumentException("Positions length must be a multiple of 3");
         }
+
+        this.vertexCount = positions.length / 3;
 
         if (normals.length != positions.length) {
             throw new IllegalArgumentException("Normals length must be equal to positions.length");
         }
 
-        if (texCoords.length != (positions.length / 3) * 2) {
+        if (texCoords.length != vertexCount * 2) {
             throw new IllegalArgumentException("Texture coordinates length must be equal to (positions.length / 3) * 2");
         }
 
-        vao = new VertexArrayObject();
-        vbo = new VertexBufferObject(positions, normals, texCoords);
+        if (tangents.length != vertexCount * 4) {
+            throw new IllegalArgumentException("Tangents length must be equal to vertexCount * 4");
+        }
 
-        this.vertexCount = positions.length / 3;
+        vao = new VertexArrayObject();
+        vbo = new VertexBufferObject(positions, normals, texCoords, tangents);
 
         vao.bind();
         vbo.bind();
 
-        glVertexAttribPointer(0, 3, GL_FLOAT, false, 8 * Float.BYTES, 0L);
-        glVertexAttribPointer(1, 3, GL_FLOAT, false, 8 * Float.BYTES, 3L * Float.BYTES);
-        glVertexAttribPointer(2, 2, GL_FLOAT, false, 8 * Float.BYTES, 6L * Float.BYTES);
+        glVertexAttribPointer(0, 3, GL_FLOAT, false, 12 * Float.BYTES, 0L);
+        glVertexAttribPointer(1, 3, GL_FLOAT, false, 12 * Float.BYTES, 3L * Float.BYTES);
+        glVertexAttribPointer(2, 2, GL_FLOAT, false, 12 * Float.BYTES, 6L * Float.BYTES);
+        glVertexAttribPointer(3, 4, GL_FLOAT, false, 12 * Float.BYTES, 8L * Float.BYTES);
         glEnableVertexAttribArray(0);
         glEnableVertexAttribArray(1);
         glEnableVertexAttribArray(2);
+        glEnableVertexAttribArray(3);
 
         if (indices != null) {
             hasIndices = true;
@@ -74,7 +80,14 @@ public class GpuMesh implements AutoCloseable {
     }
 
     public static GpuMesh fromMeshAsset(MeshAsset meshAsset) {
-        return new GpuMesh(meshAsset.getPositions(), meshAsset.getNormals(), meshAsset.getTextureCoordinates().get(0), meshAsset.getIndices(), meshAsset.getPrimitiveMode());
+        return new GpuMesh(
+                meshAsset.getPositions(),
+                meshAsset.getNormals(),
+                meshAsset.getTextureCoordinates().get(0),
+                meshAsset.getTangents(),
+                meshAsset.getIndices(),
+                meshAsset.getPrimitiveMode()
+        );
     }
 
     public void bind() {

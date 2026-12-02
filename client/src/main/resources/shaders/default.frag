@@ -6,6 +6,7 @@
 in vec3 vNormal;
 in vec2 vTexCoord;
 in vec3 vWorldPosition;
+in vec4 vTangent;
 
 out vec4 oColor;
 
@@ -28,6 +29,9 @@ uniform sampler2D uBaseColorTexture;
 uniform float uMetallicFactor;
 uniform float uRoughnessFactor;
 uniform sampler2D uMetallicRoughnessTexture;
+
+uniform sampler2D uNormalTexture;
+uniform float uNormalScale;
 
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {
     float factor = pow(1.0 - clamp(cosTheta, 0.0, 1.0), 5.0);
@@ -61,6 +65,12 @@ float geometrySmith(float NdotV, float NdotL, float roughness) {
 }
 
 void main() {
+    vec3 N = normalize(vNormal);
+    vec3 T = normalize(vTangent.xyz - dot(vTangent.xyz, N) * N);
+    vec3 B = normalize(cross(N, T)) * vTangent.w;
+
+    mat3 TBN = mat3(T, B, N);
+
     vec4 baseColor = texture(uBaseColorTexture, vTexCoord) * uBaseColorFactor;
 
     vec4 metallicRoughness = texture(uMetallicRoughnessTexture, vTexCoord);
@@ -68,7 +78,11 @@ void main() {
     float metallic = clamp(uMetallicFactor * metallicRoughness.b, 0.0, 1.0);
     float roughness = clamp(uRoughnessFactor * metallicRoughness.g, 0.04, 1.0);
 
-    vec3 normal = normalize(vNormal);
+    vec3 tangentNormal = texture(uNormalTexture, vTexCoord).rgb * 2.0 - 1.0;
+    tangentNormal.xy *= uNormalScale;
+
+    vec3 normal = normalize(TBN * tangentNormal);
+
     vec3 viewDirection = normalize(uCameraPosition - vWorldPosition);
 
     float NdotV = max(dot(normal, viewDirection), 0.0);

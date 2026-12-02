@@ -19,6 +19,9 @@ public final class Uniforms {
     public static final String ROUGHNESS_FACTOR = "uRoughnessFactor";
     public static final String METALLIC_ROUGHNESS_TEXTURE = "uMetallicRoughnessTexture";
 
+    public static final String NORMAL_TEXTURE = "uNormalTexture";
+    public static final String NORMAL_SCALE = "uNormalScale";
+
     private Uniforms() {
     }
 }
