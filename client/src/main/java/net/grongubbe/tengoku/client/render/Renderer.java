@@ -55,7 +55,9 @@ public class Renderer implements AutoCloseable {
             shader.setUniform(Uniforms.MODEL, renderInstance.modelMatrix());
             shader.setUniform(Uniforms.NORMAL_MATRIX, new Matrix3f(renderInstance.modelMatrix()).invert().transpose());
 
-            shader.setUniform(Uniforms.LIGHT_POSITION, new Vector3f(4.0f, 6.0f, 4.0f));
+            shader.setUniform(Uniforms.LIGHT_POSITION, new Vector3f(2.0f, 2.0f, 2.0f));
+            shader.setUniform(Uniforms.LIGHT_COLOR, new Vector3f(1.0f, 1.0f, 1.0f));
+            shader.setUniform(Uniforms.LIGHT_INTENSITY, 10.0f);
 
             gpuMaterial.bind(shader);
             gpuMesh.bind();

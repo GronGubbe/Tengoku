@@ -7,6 +7,8 @@ in vec3 vWorldPosition;
 out vec4 oColor;
 
 uniform vec3 uLightPosition;
+uniform vec3 uLightColor;
+uniform float uLightIntensity;
 
 uniform vec4 uBaseColorFactor;
 uniform sampler2D uBaseColorTexture;
@@ -14,12 +16,18 @@ uniform sampler2D uBaseColorTexture;
 void main() {
     vec3 normal = normalize(vNormal);
 
-    vec3 lightDirection = normalize(uLightPosition - vWorldPosition);
+    vec3 lightOffset = uLightPosition - vWorldPosition;
+
+    float lightDistance = length(lightOffset);
+    float safeDistance = max(lightDistance, 0.001);
+
+    float attenuation = 1.0 / (safeDistance * safeDistance);
+    vec3 lightDirection = lightOffset / safeDistance;
     float diffuseIntensity = max(dot(normal, lightDirection), 0.0);
 
     vec4 baseColor = texture(uBaseColorTexture, vTexCoord) * uBaseColorFactor;
 
-    vec3 litColor = baseColor.rgb * diffuseIntensity;
+    vec3 litColor = baseColor.rgb * uLightColor * uLightIntensity * diffuseIntensity * attenuation;
 
     oColor = vec4(litColor, baseColor.a);
 }
