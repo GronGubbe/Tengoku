@@ -9,6 +9,7 @@ out vec4 oColor;
 uniform vec3 uLightPosition;
 uniform vec3 uLightColor;
 uniform float uLightIntensity;
+uniform float uAmbientIntensity;
 
 uniform vec4 uBaseColorFactor;
 uniform sampler2D uBaseColorTexture;
@@ -27,7 +28,10 @@ void main() {
 
     vec4 baseColor = texture(uBaseColorTexture, vTexCoord) * uBaseColorFactor;
 
-    vec3 litColor = baseColor.rgb * uLightColor * uLightIntensity * diffuseIntensity * attenuation;
+    vec3 ambient = vec3(uAmbientIntensity);
+    vec3 diffuse = uLightColor * uLightIntensity * diffuseIntensity * attenuation;
+
+    vec3 litColor = baseColor.rgb * (ambient + diffuse);
 
     oColor = vec4(litColor, baseColor.a);
 }
