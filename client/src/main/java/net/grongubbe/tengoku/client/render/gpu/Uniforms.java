@@ -6,6 +6,8 @@ public final class Uniforms {
     public static final String PROJECTION = "uProjection";
     public static final String NORMAL_MATRIX = "uNormalMatrix";
 
+    public static final String LIGHT_POSITION = "uLightPosition";
+
     public static final String BASE_COLOR_FACTOR = "uBaseColorFactor";
     public static final String BASE_COLOR_TEXTURE = "uBaseColorTexture";
 

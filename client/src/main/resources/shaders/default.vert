@@ -6,6 +6,7 @@ layout (location = 2) in vec2 aTexCoord;
 
 out vec3 vNormal;
 out vec2 vTexCoord;
+out vec3 vWorldPosition;
 
 uniform mat4 uModel;
 uniform mat4 uView;
@@ -14,8 +15,8 @@ uniform mat3 uNormalMatrix;
 
 void main() {
     vNormal = uNormalMatrix * aNormal;
-
     vTexCoord = aTexCoord;
+    vWorldPosition = (uModel * vec4(aPosition, 1.0)).xyz;
 
     gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);
 }
