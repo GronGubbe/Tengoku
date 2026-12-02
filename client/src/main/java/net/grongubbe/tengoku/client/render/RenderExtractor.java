@@ -1,7 +1,5 @@
 package net.grongubbe.tengoku.client.render;
 
-import net.grongubbe.tengoku.client.asset.assets.MaterialAsset;
-import net.grongubbe.tengoku.client.asset.assets.MeshAsset;
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
 import net.grongubbe.tengoku.client.ecs.Components.CameraComponent;
 import net.grongubbe.tengoku.client.ecs.Components.ModelComponent;
@@ -9,19 +7,17 @@ import net.grongubbe.tengoku.client.ecs.Components.PointLightComponent;
 import net.grongubbe.tengoku.client.ecs.Components.TransformComponent;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.World;
-import net.grongubbe.tengoku.client.render.gpu.GpuMaterial;
-import net.grongubbe.tengoku.client.render.gpu.GpuMesh;
+import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
+import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMaterial;
+import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMesh;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class RenderExtractor implements AutoCloseable {
-    private final Map<MeshAsset, GpuMesh> gpuMeshes = new IdentityHashMap<>();
-    private final Map<MaterialAsset, GpuMaterial> gpuMaterials = new IdentityHashMap<>();
+    private final GpuResourceCache gpuResourceCache = new GpuResourceCache();
 
     public RenderFrame extract(World world, float aspectRatio) {
         CameraData cameraData;
@@ -46,8 +42,8 @@ public final class RenderExtractor implements AutoCloseable {
             ModelComponent model = world.getComponent(entity, ModelComponent.class);
 
             for (ModelAsset.ModelPart part : model.getModelAsset().getModelParts()) {
-                GpuMesh gpuMesh = getOrCreateGpuMesh(part.mesh());
-                GpuMaterial gpuMaterial = getOrCreateGpuMaterial(part.material());
+                GpuMesh gpuMesh = gpuResourceCache.getOrCreate(part.mesh(), GpuMesh.class, GpuMesh::fromMeshAsset);
+                GpuMaterial gpuMaterial = gpuResourceCache.getOrCreate(part.material(), GpuMaterial.class, GpuMaterial::fromMaterialAsset);
                 Matrix4f modelMatrix = new Matrix4f();
                 transform.matrix(modelMatrix);
                 modelMatrix.mul(part.transform());
@@ -67,25 +63,8 @@ public final class RenderExtractor implements AutoCloseable {
         return new RenderFrame(cameraData, renderInstances, pointLightData);
     }
 
-    private GpuMesh getOrCreateGpuMesh(MeshAsset meshAsset) {
-        return gpuMeshes.computeIfAbsent(meshAsset, GpuMesh::fromMeshAsset);
-    }
-
-    private GpuMaterial getOrCreateGpuMaterial(MaterialAsset materialAsset) {
-        return gpuMaterials.computeIfAbsent(materialAsset, GpuMaterial::fromMaterialAsset);
-    }
-
     @Override
     public void close() {
-        for (GpuMesh gpuMesh : gpuMeshes.values()) {
-            gpuMesh.close();
-        }
-
-        for (GpuMaterial gpuMaterial : gpuMaterials.values()) {
-            gpuMaterial.close();
-        }
-
-        gpuMeshes.clear();
-        gpuMaterials.clear();
+        gpuResourceCache.close();
     }
 }

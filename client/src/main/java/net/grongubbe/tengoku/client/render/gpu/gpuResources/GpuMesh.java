@@ -1,13 +1,17 @@
-package net.grongubbe.tengoku.client.render.gpu;
+package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.MeshAsset;
 import net.grongubbe.tengoku.client.enums.mesh.PrimitiveMode;
+import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
+import net.grongubbe.tengoku.client.render.gpu.mesh.ElementBufferObject;
+import net.grongubbe.tengoku.client.render.gpu.mesh.VertexArrayObject;
+import net.grongubbe.tengoku.client.render.gpu.mesh.VertexBufferObject;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL20C.glEnableVertexAttribArray;
 import static org.lwjgl.opengl.GL20C.glVertexAttribPointer;
 
-public class GpuMesh implements AutoCloseable {
+public class GpuMesh implements IGpuResource<MeshAsset> {
     private final VertexArrayObject vao;
     private final VertexBufferObject vbo;
     private final ElementBufferObject ebo;

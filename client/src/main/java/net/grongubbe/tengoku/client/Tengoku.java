@@ -1,5 +1,6 @@
 package net.grongubbe.tengoku.client;
 
+import net.grongubbe.tengoku.client.asset.AssetCache;
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
 import net.grongubbe.tengoku.client.ecs.Components.CameraComponent;
 import net.grongubbe.tengoku.client.ecs.Components.ModelComponent;
@@ -34,6 +35,7 @@ public class Tengoku implements Runnable, AutoCloseable {
     private final Renderer renderer;
     private final World world;
     private final RenderExtractor renderExtractor;
+    private final AssetCache assetCache;
     private final GlbLoader glbLoader;
 
     private boolean initialized = false;
@@ -57,6 +59,7 @@ public class Tengoku implements Runnable, AutoCloseable {
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
         world = new World();
         renderExtractor = new RenderExtractor();
+        assetCache = new AssetCache();
         glbLoader = new GlbLoader();
 
         createCamera();
@@ -82,7 +85,7 @@ public class Tengoku implements Runnable, AutoCloseable {
         ModelAsset modelAsset;
 
         try {
-            modelAsset = glbLoader.load("models/goblet.glb");
+            modelAsset = assetCache.load("models/goblet.glb", ModelAsset.class, glbLoader::load);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

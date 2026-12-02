@@ -1,4 +1,4 @@
-package net.grongubbe.tengoku.client.render.gpu;
+package net.grongubbe.tengoku.client.render.gpu.shader;
 
 public final class Uniforms {
     public static final String MODEL = "uModel";

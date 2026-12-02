@@ -1,6 +1,7 @@
-package net.grongubbe.tengoku.client.render.gpu;
+package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
+import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -13,7 +14,7 @@ import java.util.Map;
 
 import static org.lwjgl.opengl.GL20C.*;
 
-public final class GpuShader implements AutoCloseable {
+public class GpuShader implements IGpuResource<ShaderAsset> {
     private final int programId;
 
     private final Map<String, Integer> uniforms = new HashMap<>();

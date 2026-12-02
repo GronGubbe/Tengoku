@@ -1,9 +1,11 @@
-package net.grongubbe.tengoku.client.render.gpu;
+package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.MaterialAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
 import net.grongubbe.tengoku.client.image.ImageDecoder;
 import net.grongubbe.tengoku.client.enums.material.AlphaMode;
+import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
+import net.grongubbe.tengoku.client.render.gpu.shader.Uniforms;
 import net.grongubbe.tengoku.common.io.ResourceLoader;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -13,7 +15,7 @@ import java.io.IOException;
 import static org.lwjgl.opengl.GL11C.GL_RGBA8;
 import static org.lwjgl.opengl.GL21C.GL_SRGB8_ALPHA8;
 
-public class GpuMaterial implements AutoCloseable {
+public class GpuMaterial implements IGpuResource<MaterialAsset> {
     private final Vector4f baseColorFactor;
     private final GpuTexture baseColorTexture;
     private final int baseColorTexCoord;

@@ -1,10 +1,10 @@
 package net.grongubbe.tengoku.client.render;
 
 import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
-import net.grongubbe.tengoku.client.render.gpu.GpuMaterial;
-import net.grongubbe.tengoku.client.render.gpu.GpuMesh;
-import net.grongubbe.tengoku.client.render.gpu.GpuShader;
-import net.grongubbe.tengoku.client.render.gpu.Uniforms;
+import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMaterial;
+import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMesh;
+import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuShader;
+import net.grongubbe.tengoku.client.render.gpu.shader.Uniforms;
 import net.grongubbe.tengoku.common.io.FileIO;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

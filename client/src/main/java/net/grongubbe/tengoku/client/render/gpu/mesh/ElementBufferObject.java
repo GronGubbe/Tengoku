@@ -1,4 +1,4 @@
-package net.grongubbe.tengoku.client.render.gpu;
+package net.grongubbe.tengoku.client.render.gpu.mesh;
 
 import static org.lwjgl.opengl.GL15C.*;
 
