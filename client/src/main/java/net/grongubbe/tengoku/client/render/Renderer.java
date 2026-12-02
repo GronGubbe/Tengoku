@@ -6,15 +6,21 @@ import net.grongubbe.tengoku.client.render.gpu.GpuMesh;
 import net.grongubbe.tengoku.client.render.gpu.GpuShader;
 import net.grongubbe.tengoku.client.render.gpu.Uniforms;
 import net.grongubbe.tengoku.common.io.FileIO;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.joml.Matrix3f;
 import org.lwjgl.opengl.GL;
 
 import java.io.IOException;
+import java.util.List;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER_SRGB;
 
 public class Renderer implements AutoCloseable {
+    private static final Logger LOGGER = LogManager.getLogger(Renderer.class);
+    private static final int MAX_POINT_LIGHTS = 16;
+
     private final GpuShader shader;
 
     public Renderer() {
@@ -47,11 +53,23 @@ public class Renderer implements AutoCloseable {
         shader.setUniform(Uniforms.PROJECTION, renderFrame.cameraData().projectionMatrix());
         shader.setUniform(Uniforms.CAMERA_POSITION, renderFrame.cameraData().position());
 
-        PointLightData light = renderFrame.pointLightData().getFirst();
+        List<PointLightData> lights = renderFrame.pointLightData();
+        int lightCount = Math.min(lights.size(), MAX_POINT_LIGHTS);
 
-        shader.setUniform(Uniforms.LIGHT_POSITION, light.position());
-        shader.setUniform(Uniforms.LIGHT_COLOR, light.color());
-        shader.setUniform(Uniforms.LIGHT_INTENSITY, light.intensity());
+        if (lights.size() > lightCount) {
+            LOGGER.warn("Lights in frame exceeded maximum {} ({})", MAX_POINT_LIGHTS, lights.size());
+        }
+
+        shader.setUniform(Uniforms.POINT_LIGHT_COUNT, lightCount);
+
+        for (int i = 0; i < lightCount; i++) {
+            PointLightData light = lights.get(i);
+
+            String prefix = Uniforms.POINT_LIGHTS + "[" + i + "]";
+            shader.setUniform(prefix + ".position", light.position());
+            shader.setUniform(prefix + ".color", light.color());
+            shader.setUniform(prefix + ".intensity", light.intensity());
+        }
 
         shader.setUniform(Uniforms.AMBIENT_INTENSITY, 0.015f);
 

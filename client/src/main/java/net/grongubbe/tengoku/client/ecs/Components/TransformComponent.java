@@ -59,6 +59,11 @@ public final class TransformComponent implements IComponent {
         markDirty();
     }
 
+    public void setPosition(Vector3f position) {
+        this.position.set(position);
+        markDirty();
+    }
+
     public void translate(float x, float y, float z) {
         position.add(x, y, z);
         markDirty();

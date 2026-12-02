@@ -61,7 +61,9 @@ public class Tengoku implements Runnable, AutoCloseable {
 
         createCamera();
         createObject();
-        createLight();
+
+        createLight(new Vector3f(2.0f, 2.0f, 0.0f), new Vector3f(1.0f, 0.0f, 0.0f));
+        createLight(new Vector3f(-2.0f, 2.0f, 0.0f), new Vector3f(0.0f, 0.0f, 1.0f));
     }
 
     private void createCamera() {
@@ -102,13 +104,14 @@ public class Tengoku implements Runnable, AutoCloseable {
         world.addComponent(entity, new ModelComponent(modelAsset));
     }
 
-    private void createLight() {
+    private void createLight(Vector3f position, Vector3f color) {
         Entity entity = world.createEntity();
 
         TransformComponent transform = new TransformComponent();
-        transform.setPosition(2.0f, 2.0f, 2.0f);
+        transform.setPosition(position);
 
         PointLightComponent light = new PointLightComponent(new Vector3f(1.0f, 1.0f, 1.0f), 10.0f);
+        light.setColor(color);
 
         world.addComponent(entity, transform);
         world.addComponent(entity, light);
