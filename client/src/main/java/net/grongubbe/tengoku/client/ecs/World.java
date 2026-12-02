@@ -2,7 +2,7 @@ package net.grongubbe.tengoku.client.ecs;
 
 import java.util.*;
 
-public class World {
+final public class World {
     private final Map<Class<? extends IComponent>, ComponentStore<? extends IComponent>> stores = new HashMap<>();
     private final Set<Integer> entities = new HashSet<>();
 

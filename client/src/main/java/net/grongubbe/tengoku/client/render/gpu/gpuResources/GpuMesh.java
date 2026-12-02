@@ -11,7 +11,7 @@ import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL20C.glEnableVertexAttribArray;
 import static org.lwjgl.opengl.GL20C.glVertexAttribPointer;
 
-public class GpuMesh implements IGpuResource<MeshAsset> {
+public final class GpuMesh implements IGpuResource<MeshAsset> {
     private final VertexArrayObject vao;
     private final VertexBufferObject vbo;
     private final ElementBufferObject ebo;

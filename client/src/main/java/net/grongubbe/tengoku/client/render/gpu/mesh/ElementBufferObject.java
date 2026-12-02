@@ -2,7 +2,7 @@ package net.grongubbe.tengoku.client.render.gpu.mesh;
 
 import static org.lwjgl.opengl.GL15C.*;
 
-public class ElementBufferObject implements AutoCloseable {
+public final class ElementBufferObject implements AutoCloseable {
     private final int ebo;
 
     public ElementBufferObject(int[] indices) {

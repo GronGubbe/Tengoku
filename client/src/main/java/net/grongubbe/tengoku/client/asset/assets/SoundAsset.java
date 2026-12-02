@@ -4,7 +4,7 @@ import net.grongubbe.tengoku.client.asset.IAsset;
 
 import java.util.Objects;
 
-public class SoundAsset implements IAsset {
+public final class SoundAsset implements IAsset {
     private final String name;
 
     private final short[] samples;

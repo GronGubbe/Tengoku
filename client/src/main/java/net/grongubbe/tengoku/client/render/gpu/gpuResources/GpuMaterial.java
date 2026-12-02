@@ -15,7 +15,7 @@ import java.io.IOException;
 import static org.lwjgl.opengl.GL11C.GL_RGBA8;
 import static org.lwjgl.opengl.GL21C.GL_SRGB8_ALPHA8;
 
-public class GpuMaterial implements IGpuResource<MaterialAsset> {
+public final class GpuMaterial implements IGpuResource<MaterialAsset> {
     private final Vector4f baseColorFactor;
     private final GpuTexture baseColorTexture;
     private final int baseColorTexCoord;

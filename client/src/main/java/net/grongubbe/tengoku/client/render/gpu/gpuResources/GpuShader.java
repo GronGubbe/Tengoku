@@ -14,7 +14,7 @@ import java.util.Map;
 
 import static org.lwjgl.opengl.GL20C.*;
 
-public class GpuShader implements IGpuResource<ShaderAsset> {
+public final class GpuShader implements IGpuResource<ShaderAsset> {
     private final int programId;
 
     private final Map<String, Integer> uniforms = new HashMap<>();

@@ -6,7 +6,7 @@ import java.nio.FloatBuffer;
 
 import static org.lwjgl.opengl.GL15C.*;
 
-public class VertexBufferObject implements AutoCloseable {
+public final class VertexBufferObject implements AutoCloseable {
     private final int vbo;
 
     public VertexBufferObject(float[] positions, float[] normals, float[] texCoords, float[] tangents) {

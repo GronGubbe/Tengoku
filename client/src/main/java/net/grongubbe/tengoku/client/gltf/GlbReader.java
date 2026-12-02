@@ -6,7 +6,7 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
-class GlbReader {
+final class GlbReader {
     private static final int GLB_MAGIC = 0x46546C67;
 
     private static final int JSON_CHUNK = 0x4E4F534A;

@@ -25,7 +25,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class Tengoku implements Runnable, AutoCloseable {
+public final class Tengoku implements Runnable, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(Tengoku.class);
 
     private final OptionsManager optionsManager;

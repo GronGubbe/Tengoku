@@ -4,7 +4,7 @@ import static org.lwjgl.opengl.GL30C.glDeleteVertexArrays;
 import static org.lwjgl.opengl.GL30C.glBindVertexArray;
 import static org.lwjgl.opengl.GL30C.glGenVertexArrays;
 
-public class VertexArrayObject implements AutoCloseable {
+public final class VertexArrayObject implements AutoCloseable {
     private final int vao;
 
     public VertexArrayObject() {

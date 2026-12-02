@@ -17,7 +17,7 @@ import java.util.List;
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER_SRGB;
 
-public class Renderer implements AutoCloseable {
+public final class Renderer implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(Renderer.class);
     private static final int MAX_POINT_LIGHTS = 16;
 

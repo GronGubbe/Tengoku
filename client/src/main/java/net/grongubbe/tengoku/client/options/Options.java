@@ -2,7 +2,7 @@ package net.grongubbe.tengoku.client.options;
 
 import java.util.Map;
 
-public class Options {
+public final class Options {
     public static final Option<Integer> WINDOW_WIDTH = new Option<>("windowWidth", 1280);
     public static final Option<Integer> WINDOW_HEIGHT = new Option<>("windowHeight", 720);
     public static final Option<Integer> TPS = new Option<>("tps", 20);

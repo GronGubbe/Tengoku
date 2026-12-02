@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-public class AssetCache {
+public final class AssetCache {
     private final Map<String, IAsset> assets = new HashMap<>();
 
     public <T extends IAsset> T load(String path, Class<T> assetType, IAssetLoader<T> loader) throws IOException {

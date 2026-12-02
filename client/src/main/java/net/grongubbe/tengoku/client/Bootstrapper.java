@@ -1,6 +1,6 @@
 package net.grongubbe.tengoku.client;
 
-public class Bootstrapper implements AutoCloseable {
+public final class Bootstrapper implements AutoCloseable {
     private final Tengoku tengoku;
 
     public Bootstrapper() {

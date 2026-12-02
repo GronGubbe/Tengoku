@@ -1,6 +1,6 @@
 package net.grongubbe.tengoku.client.options;
 
-public class Option<T> {
+public final class Option<T> {
     private final String name;
     private final T defaultValue;
     private T value;

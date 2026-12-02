@@ -5,7 +5,7 @@ import net.grongubbe.tengoku.client.enums.material.AlphaMode;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
-public class MaterialAsset implements IAsset {
+public final class MaterialAsset implements IAsset {
     private final String name;
 
     private final Vector4f baseColorFactor;

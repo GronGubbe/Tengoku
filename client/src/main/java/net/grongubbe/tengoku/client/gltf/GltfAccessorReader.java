@@ -4,7 +4,7 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Objects;
 
-class GltfAccessorReader {
+final class GltfAccessorReader {
     private final byte[] binaryData;
 
     GltfAccessorReader(byte[] binaryData) {

@@ -13,7 +13,7 @@ import static org.lwjgl.opengl.GL13C.glActiveTexture;
 import static org.lwjgl.opengl.GL14C.GL_MIRRORED_REPEAT;
 import static org.lwjgl.opengl.GL30C.glGenerateMipmap;
 
-public class GpuTexture implements IGpuResource<TextureAsset> {
+public final class GpuTexture implements IGpuResource<TextureAsset> {
     private final int textureId;
 
     private GpuTexture(byte[] pixelData, int width, int height, int magFilter, int minFilter, int wrapS, int wrapT, int internalFormat) {

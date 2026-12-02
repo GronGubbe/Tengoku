@@ -7,7 +7,7 @@ import net.grongubbe.tengoku.client.enums.texture.WrapMode;
 
 import java.util.Objects;
 
-public class TextureAsset implements IAsset {
+public final class TextureAsset implements IAsset {
     private final String name;
 
     private final byte[] pixelData;

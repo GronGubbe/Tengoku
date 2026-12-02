@@ -3,7 +3,7 @@ package net.grongubbe.tengoku.client;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class ClientMain {
+public final class ClientMain {
     private static final Logger LOGGER = LogManager.getLogger(ClientMain.class);
 
     static void main() {

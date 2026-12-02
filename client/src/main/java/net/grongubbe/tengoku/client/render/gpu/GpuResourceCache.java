@@ -7,7 +7,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-public class GpuResourceCache implements AutoCloseable {
+public final class GpuResourceCache implements AutoCloseable {
     private final Map<Class<? extends IGpuResource<?>>, IdentityHashMap<IAsset, IGpuResource<?>>> resources = new HashMap<>();
 
     public <A extends IAsset, G extends IGpuResource<A>> G getOrCreate(A asset, Class<G> resourceType, Function<? super A, ? extends G> factory) {

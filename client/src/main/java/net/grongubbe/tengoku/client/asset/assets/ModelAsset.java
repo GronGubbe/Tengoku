@@ -6,7 +6,7 @@ import org.joml.Matrix4f;
 import java.util.List;
 import java.util.Objects;
 
-public class ModelAsset implements IAsset {
+public final class ModelAsset implements IAsset {
     private final String name;
 
     private final List<ModelPart> modelParts;

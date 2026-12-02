@@ -6,7 +6,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
-public class ImageDecoder {
+public final class ImageDecoder {
     public static DecodedImage decodeImage(byte[] imageData) {
         ByteArrayInputStream input = new ByteArrayInputStream(imageData);
         BufferedImage image;

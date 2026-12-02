@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-class GltfImporter {
+final class GltfImporter {
     private static final Logger LOGGER = LogManager.getLogger(GltfImporter.class);
 
     private static final int GLTF_DEFAULT_PRIMITIVE_MODE = 4;

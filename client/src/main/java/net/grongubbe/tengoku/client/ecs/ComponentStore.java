@@ -3,7 +3,7 @@ package net.grongubbe.tengoku.client.ecs;
 import java.util.HashMap;
 import java.util.Map;
 
-class ComponentStore<T extends IComponent> {
+final class ComponentStore<T extends IComponent> {
     private final Map<Integer, T> components = new HashMap<>();
 
     public void add(int entity, T component) {

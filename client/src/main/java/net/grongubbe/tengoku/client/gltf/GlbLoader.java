@@ -5,7 +5,7 @@ import net.grongubbe.tengoku.common.io.ResourceLoader;
 
 import java.io.IOException;
 
-public class GlbLoader {
+public final class GlbLoader {
     private final GlbReader reader = new GlbReader();
     private final GltfImporter importer = new GltfImporter();
 

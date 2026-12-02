@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 
 @SuppressWarnings("unchecked")
-public class OptionsManager {
+public final class OptionsManager {
     private static final Logger LOGGER = LogManager.getLogger(OptionsManager.class);
 
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();

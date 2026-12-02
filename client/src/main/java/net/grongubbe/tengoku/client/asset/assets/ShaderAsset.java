@@ -4,7 +4,7 @@ import net.grongubbe.tengoku.client.asset.IAsset;
 
 import java.util.Objects;
 
-public class ShaderAsset implements IAsset {
+public final class ShaderAsset implements IAsset {
     private final String name;
 
     private final String vertexSrc;
