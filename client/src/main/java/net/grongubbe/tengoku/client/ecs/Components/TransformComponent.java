@@ -32,14 +32,26 @@ public final class TransformComponent implements IComponent {
         return destination.set(position);
     }
 
+    public Vector3f position() {
+        return new Vector3f(position);
+    }
+
     public Quaternionf rotation(Quaternionf destination) {
         Objects.requireNonNull(destination, "destination");
         return destination.set(rotation);
     }
 
+    public Quaternionf rotation() {
+        return new Quaternionf(rotation);
+    }
+
     public Vector3f scale(Vector3f destination) {
         Objects.requireNonNull(destination, "destination");
         return destination.set(scale);
+    }
+
+    public Vector3f scale() {
+        return new Vector3f(scale);
     }
 
     public void setPosition(float x, float y, float z) {

@@ -1,7 +1,9 @@
 package net.grongubbe.tengoku.client;
 
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
+import net.grongubbe.tengoku.client.ecs.Components.CameraComponent;
 import net.grongubbe.tengoku.client.ecs.Components.ModelComponent;
+import net.grongubbe.tengoku.client.ecs.Components.PointLightComponent;
 import net.grongubbe.tengoku.client.ecs.Components.TransformComponent;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.World;
@@ -10,21 +12,17 @@ import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.options.OptionsManager;
 import net.grongubbe.tengoku.client.platform.GLFWContext;
 import net.grongubbe.tengoku.client.platform.Window;
-import net.grongubbe.tengoku.client.render.Camera;
-import net.grongubbe.tengoku.client.render.RenderExtractor;
-import net.grongubbe.tengoku.client.render.RenderInstance;
-import net.grongubbe.tengoku.client.render.Renderer;
+import net.grongubbe.tengoku.client.render.*;
 import net.grongubbe.tengoku.common.io.AppPaths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 public class Tengoku implements Runnable, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(Tengoku.class);
@@ -37,8 +35,6 @@ public class Tengoku implements Runnable, AutoCloseable {
     private final World world;
     private final RenderExtractor renderExtractor;
     private final GlbLoader glbLoader;
-
-    private final Camera camera;
 
     private boolean initialized = false;
 
@@ -63,6 +59,24 @@ public class Tengoku implements Runnable, AutoCloseable {
         renderExtractor = new RenderExtractor();
         glbLoader = new GlbLoader();
 
+        createCamera();
+        createObject();
+        createLight();
+    }
+
+    private void createCamera() {
+        Entity entity = world.createEntity();
+
+        TransformComponent transform = new TransformComponent();
+        transform.setPosition(0.0f, 0.25f, 1.0f);
+
+        CameraComponent camera = new CameraComponent();
+
+        world.addComponent(entity, transform);
+        world.addComponent(entity, camera);
+    }
+
+    private void createObject() {
         ModelAsset modelAsset;
 
         try {
@@ -71,31 +85,33 @@ public class Tengoku implements Runnable, AutoCloseable {
             throw new RuntimeException(e);
         }
 
-        Entity entity1 = world.createEntity();
+        Entity entity = world.createEntity();
 
-        TransformComponent transform1 = new TransformComponent();
+        TransformComponent transform = new TransformComponent();
 
-        transform1.setPosition(0.0f, -0.25f, 0.0f);
-        transform1.setScale(0.25f);
+        transform.setPosition(0.0f, -0.25f, 0.0f);
+        transform.setScale(0.25f);
 
-        transform1.setRotation(new Quaternionf().rotateXYZ(
+        transform.setRotation(new Quaternionf().rotateXYZ(
                 (float) Math.toRadians(20),
                 (float) Math.toRadians(30),
                 0.0f
         ));
 
-        world.addComponent(entity1, transform1);
-        world.addComponent(entity1, new ModelComponent(modelAsset));
+        world.addComponent(entity, transform);
+        world.addComponent(entity, new ModelComponent(modelAsset));
+    }
 
-        Matrix4f viewMatrix = new Matrix4f();
-        viewMatrix.rotateXYZ(0.0f, 0.0f, 0.0f);
-        viewMatrix.translation(0.0f, 0.25f, 1.0f);
-        viewMatrix.invert();
+    private void createLight() {
+        Entity entity = world.createEntity();
 
-        Matrix4f projectionMatrix = new Matrix4f();
-        projectionMatrix.perspective((float) Math.toRadians(90), (float) window.getFramebufferWidth() / window.getFramebufferHeight(), 0.1f, 100);
+        TransformComponent transform = new TransformComponent();
+        transform.setPosition(2.0f, 2.0f, 2.0f);
 
-        this.camera = new Camera(viewMatrix, projectionMatrix);
+        PointLightComponent light = new PointLightComponent(new Vector3f(1.0f, 1.0f, 1.0f), 10.0f);
+
+        world.addComponent(entity, transform);
+        world.addComponent(entity, light);
     }
 
     public void init() {
@@ -115,15 +131,22 @@ public class Tengoku implements Runnable, AutoCloseable {
             while (time.shouldTick()) {
 //                update(time.getFixedDeltaTime());   // Update
 
-                world.getComponent(world.getEntity(0), TransformComponent.class).rotate(
+                world.getComponent(world.getEntity(1), TransformComponent.class).rotate(
                         new Quaternionf().rotationY((float) (1.0f * time.getFixedDeltaTime()))
                 );
 
                 time.completeTick();
             }
 
-            List<RenderInstance> renderInstances = renderExtractor.extract(world);
-            renderer.render(renderInstances, camera);
+            int width = window.getFramebufferWidth();
+            int height = window.getFramebufferHeight();
+
+            if (width > 0 && height > 0) {
+                float aspectRatio = (float) width / height;
+
+                RenderFrame renderFrame = renderExtractor.extract(world, aspectRatio);
+                renderer.render(renderFrame);
+            }
 
             window.swapBuffers();
             glfw.pollEvents();
