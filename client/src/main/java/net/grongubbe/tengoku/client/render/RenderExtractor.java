@@ -1,10 +1,10 @@
 package net.grongubbe.tengoku.client.render;
 
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
-import net.grongubbe.tengoku.client.ecs.Components.CameraComponent;
-import net.grongubbe.tengoku.client.ecs.Components.ModelComponent;
-import net.grongubbe.tengoku.client.ecs.Components.PointLightComponent;
-import net.grongubbe.tengoku.client.ecs.Components.TransformComponent;
+import net.grongubbe.tengoku.client.ecs.components.CameraComponent;
+import net.grongubbe.tengoku.client.ecs.components.ModelComponent;
+import net.grongubbe.tengoku.client.ecs.components.PointLightComponent;
+import net.grongubbe.tengoku.client.ecs.components.TransformComponent;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.World;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;

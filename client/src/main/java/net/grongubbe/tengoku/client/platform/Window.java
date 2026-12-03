@@ -59,6 +59,10 @@ public final class Window implements AutoCloseable {
         }
     }
 
+    public void hideCursor() {
+        GLFW.glfwSetInputMode(handle, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_DISABLED);
+    }
+
     public boolean shouldClose() {
         return GLFW.glfwWindowShouldClose(handle);
     }

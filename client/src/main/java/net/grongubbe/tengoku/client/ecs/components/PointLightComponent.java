@@ -1,4 +1,4 @@
-package net.grongubbe.tengoku.client.ecs.Components;
+package net.grongubbe.tengoku.client.ecs.components;
 
 import net.grongubbe.tengoku.client.ecs.IComponent;
 import org.joml.Vector3f;

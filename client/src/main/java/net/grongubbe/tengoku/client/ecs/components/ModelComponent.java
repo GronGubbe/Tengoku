@@ -1,4 +1,4 @@
-package net.grongubbe.tengoku.client.ecs.Components;
+package net.grongubbe.tengoku.client.ecs.components;
 
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
 import net.grongubbe.tengoku.client.ecs.IComponent;

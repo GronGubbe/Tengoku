@@ -2,16 +2,14 @@ package net.grongubbe.tengoku.client;
 
 import net.grongubbe.tengoku.client.asset.AssetCache;
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
-import net.grongubbe.tengoku.client.ecs.Components.CameraComponent;
-import net.grongubbe.tengoku.client.ecs.Components.ModelComponent;
-import net.grongubbe.tengoku.client.ecs.Components.PointLightComponent;
-import net.grongubbe.tengoku.client.ecs.Components.TransformComponent;
+import net.grongubbe.tengoku.client.ecs.ISystem;
+import net.grongubbe.tengoku.client.ecs.components.*;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.World;
+import net.grongubbe.tengoku.client.ecs.systems.FirstPersonCameraSystem;
 import net.grongubbe.tengoku.client.gltf.GlbLoader;
 import net.grongubbe.tengoku.client.input.Input;
 import net.grongubbe.tengoku.client.input.KeyCode;
-import net.grongubbe.tengoku.client.input.MouseButton;
 import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.options.OptionsManager;
 import net.grongubbe.tengoku.client.platform.GLFWContext;
@@ -28,6 +26,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class Tengoku implements Runnable, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(Tengoku.class);
@@ -43,6 +43,8 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private final RenderExtractor renderExtractor;
     private final AssetCache assetCache;
     private final GlbLoader glbLoader;
+
+    private final List<ISystem> systems = new ArrayList<>();
 
     private boolean initialized = false;
 
@@ -62,6 +64,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
         window = new Window("Tengoku", Options.WINDOW_WIDTH.getValue(), Options.WINDOW_HEIGHT.getValue(), Options.VSYNC.getValue());
         renderer = new Renderer();
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
+        window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
         input = new Input();
         glfwInput = new GLFWInput(window.getHandle(), input);
@@ -69,6 +72,8 @@ public final class Tengoku implements Runnable, AutoCloseable {
         renderExtractor = new RenderExtractor();
         assetCache = new AssetCache();
         glbLoader = new GlbLoader();
+
+        systems.add(new FirstPersonCameraSystem(world, input));
 
         createCamera();
         createObject();
@@ -85,8 +90,11 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         CameraComponent camera = new CameraComponent();
 
+        FirstPersonCameraComponent firstPersonCameraComponent = new FirstPersonCameraComponent();
+
         world.addComponent(entity, transform);
         world.addComponent(entity, camera);
+        world.addComponent(entity, firstPersonCameraComponent);
     }
 
     private void createObject() {
@@ -145,6 +153,10 @@ public final class Tengoku implements Runnable, AutoCloseable {
             glfw.pollEvents();
 
             while (time.shouldTick()) {
+                for (ISystem system : systems) {
+                    system.update((float) time.getDeltaTime());
+                }
+
                 world.getComponent(world.getEntity(1), TransformComponent.class).rotate(
                         new Quaternionf().rotationY((float) (1.0f * time.getFixedDeltaTime()))
                 );
