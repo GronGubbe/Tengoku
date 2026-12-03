@@ -115,6 +115,14 @@ public final class Time {
         return fixedDeltaTime;
     }
 
+    public float getAlpha() {
+        if (!frameStarted) {
+            throw new IllegalStateException("No frame is currently active.");
+        }
+
+        return (float) (accumulator / fixedDeltaTime);
+    }
+
     public int getTargetTps() {
         return targetTps;
     }

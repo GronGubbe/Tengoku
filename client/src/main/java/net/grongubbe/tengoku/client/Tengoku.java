@@ -131,6 +131,11 @@ public final class Tengoku implements Runnable, AutoCloseable {
     }
 
     public void init() {
+        for (Entity entity : world.query(TransformComponent.class)) {
+            TransformComponent transform = world.getComponent(entity, TransformComponent.class);
+            transform.savePreviousState();
+        }
+
         initialized = true;
     }
 
@@ -153,6 +158,12 @@ public final class Tengoku implements Runnable, AutoCloseable {
             }
 
             while (time.shouldTick()) {
+                for (Entity entity : world.query(TransformComponent.class)) {
+                    TransformComponent transformComponent = world.getComponent(entity, TransformComponent.class);
+
+                    transformComponent.savePreviousState();
+                }
+
                 for (ISystem system : systems) {
                     system.update((float) time.getFixedDeltaTime());
                 }
@@ -176,7 +187,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
             if (width > 0 && height > 0) {
                 float aspectRatio = (float) width / height;
 
-                RenderFrame renderFrame = renderExtractor.extract(world, aspectRatio);
+                RenderFrame renderFrame = renderExtractor.extract(world, aspectRatio, time.getAlpha());
                 renderer.render(renderFrame);
             }
 

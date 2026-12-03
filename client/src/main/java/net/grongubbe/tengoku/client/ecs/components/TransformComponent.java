@@ -13,6 +13,10 @@ public final class TransformComponent implements IComponent {
     private final Quaternionf rotation = new Quaternionf();
     private final Vector3f scale = new Vector3f(1.0f);
 
+    private final Vector3f previousPosition = new Vector3f();
+    private final Quaternionf previousRotation = new Quaternionf();
+    private final Vector3f previousScale = new Vector3f(1.0f);
+
     private final Matrix4f matrix = new Matrix4f();
 
     private boolean dirty = true;
@@ -52,6 +56,18 @@ public final class TransformComponent implements IComponent {
 
     public Vector3f scale() {
         return new Vector3f(scale);
+    }
+
+    public Vector3f interpolatedPosition(float alpha, Vector3f destination) {
+        return previousPosition.lerp(position, alpha, destination);
+    }
+
+    public Quaternionf interpolatedRotation(float alpha, Quaternionf destination) {
+        return previousRotation.slerp(rotation, alpha, destination);
+    }
+
+    public Vector3f interpolatedScale(float alpha, Vector3f destination) {
+        return previousScale.lerp(scale, alpha, destination);
     }
 
     public void setPosition(float x, float y, float z) {
@@ -98,6 +114,12 @@ public final class TransformComponent implements IComponent {
     public void setScale(float scale) {
         this.scale.set(scale, scale, scale);
         markDirty();
+    }
+
+    public void savePreviousState() {
+        previousPosition.set(position);
+        previousRotation.set(rotation);
+        previousScale.set(scale);
     }
 
     private void rebuildMatrix() {
