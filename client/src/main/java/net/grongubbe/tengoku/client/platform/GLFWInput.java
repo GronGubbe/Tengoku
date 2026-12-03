@@ -6,6 +6,7 @@ import net.grongubbe.tengoku.client.input.MouseButton;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.glfw.GLFW;
+import org.lwjgl.glfw.GLFWCursorPosCallback;
 import org.lwjgl.glfw.GLFWKeyCallback;
 import org.lwjgl.glfw.GLFWMouseButtonCallback;
 
@@ -16,11 +17,12 @@ public final class GLFWInput implements AutoCloseable {
 
     private final GLFWKeyCallback keyCallback;
     private final GLFWMouseButtonCallback mouseButtonCallback;
+    private final GLFWCursorPosCallback cursorPosCallback;
 
     public GLFWInput(long windowHandle, Input input) {
         this.windowHandle = windowHandle;
 
-        keyCallback = GLFWKeyCallback.create((window, key, scancode, action, mods) -> {
+        keyCallback = GLFWKeyCallback.create((_, key, _, action, _) -> {
             KeyCode keyCode = switch (key) {
                 case GLFW.GLFW_KEY_A -> KeyCode.A; case GLFW.GLFW_KEY_B -> KeyCode.B;
                 case GLFW.GLFW_KEY_C -> KeyCode.C; case GLFW.GLFW_KEY_D -> KeyCode.D;
@@ -86,7 +88,7 @@ public final class GLFWInput implements AutoCloseable {
 
         GLFW.glfwSetKeyCallback(windowHandle, keyCallback);
 
-        mouseButtonCallback = GLFWMouseButtonCallback.create((window, button, action, mods) -> {
+        mouseButtonCallback = GLFWMouseButtonCallback.create((_, button, action, _) -> {
             MouseButton mouseButton = switch (button) {
                 case GLFW.GLFW_MOUSE_BUTTON_1 -> MouseButton.MB1;
                 case GLFW.GLFW_MOUSE_BUTTON_2 -> MouseButton.MB2;
@@ -113,14 +115,20 @@ public final class GLFWInput implements AutoCloseable {
         });
 
         GLFW.glfwSetMouseButtonCallback(windowHandle, mouseButtonCallback);
+
+        cursorPosCallback = GLFWCursorPosCallback.create((_, x, y) -> input.moveMouse(x, y));
+
+        GLFW.glfwSetCursorPosCallback(windowHandle, cursorPosCallback);
     }
 
     @Override
     public void close() {
         GLFW.glfwSetKeyCallback(windowHandle, null);
         GLFW.glfwSetMouseButtonCallback(windowHandle, null);
+        GLFW.glfwSetCursorPosCallback(windowHandle, null);
 
         keyCallback.close();
         mouseButtonCallback.close();
+        cursorPosCallback.close();
     }
 }

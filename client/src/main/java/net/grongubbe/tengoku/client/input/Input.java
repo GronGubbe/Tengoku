@@ -12,6 +12,14 @@ public final class Input {
     private final EnumSet<MouseButton> mouseButtonsPressed = EnumSet.noneOf(MouseButton.class);
     private final EnumSet<MouseButton> mouseButtonsReleased = EnumSet.noneOf(MouseButton.class);
 
+    private double mouseX;
+    private double mouseY;
+
+    private double mouseDeltaX;
+    private double mouseDeltaY;
+
+    private boolean hasMousePosition;
+
     public void pressKey(KeyCode keyCode) {
         if (keysDown.add(keyCode)) {
             keysPressed.add(keyCode);
@@ -22,6 +30,18 @@ public final class Input {
         if (keysDown.remove(keyCode)) {
             keysReleased.add(keyCode);
         }
+    }
+
+    public void moveMouse(double x, double y) {
+        if (hasMousePosition) {
+            mouseDeltaX += x - mouseX;
+            mouseDeltaY += y - mouseY;
+        } else {
+            hasMousePosition = true;
+        }
+
+        mouseX = x;
+        mouseY = y;
     }
 
     public boolean isKeyDown(KeyCode keyCode) {
@@ -60,11 +80,30 @@ public final class Input {
         return mouseButtonsReleased.contains(mouseButton);
     }
 
+    public double getMouseX() {
+        return mouseX;
+    }
+
+    public double getMouseY() {
+        return mouseY;
+    }
+
+    public double getMouseDeltaX() {
+        return mouseDeltaX;
+    }
+
+    public double getMouseDeltaY() {
+        return mouseDeltaY;
+    }
+
     public void endTick() {
         keysPressed.clear();
         keysReleased.clear();
 
         mouseButtonsPressed.clear();
         mouseButtonsReleased.clear();
+
+        mouseDeltaX = 0.0;
+        mouseDeltaY = 0.0;
     }
 }
