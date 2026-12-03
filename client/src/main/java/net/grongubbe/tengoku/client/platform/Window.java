@@ -63,6 +63,10 @@ public final class Window implements AutoCloseable {
         return GLFW.glfwWindowShouldClose(handle);
     }
 
+    public void requestClose() {
+        GLFW.glfwSetWindowShouldClose(handle, true);
+    }
+
     public void makeContextCurrent() {
         GLFW.glfwMakeContextCurrent(handle);
     }

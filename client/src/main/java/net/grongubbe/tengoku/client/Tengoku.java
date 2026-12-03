@@ -9,9 +9,13 @@ import net.grongubbe.tengoku.client.ecs.Components.TransformComponent;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.World;
 import net.grongubbe.tengoku.client.gltf.GlbLoader;
+import net.grongubbe.tengoku.client.input.Input;
+import net.grongubbe.tengoku.client.input.KeyCode;
+import net.grongubbe.tengoku.client.input.MouseButton;
 import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.options.OptionsManager;
 import net.grongubbe.tengoku.client.platform.GLFWContext;
+import net.grongubbe.tengoku.client.platform.GLFWInput;
 import net.grongubbe.tengoku.client.platform.Window;
 import net.grongubbe.tengoku.client.render.*;
 import net.grongubbe.tengoku.common.io.AppPaths;
@@ -33,6 +37,8 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private final GLFWContext glfw;
     private final Window window;
     private final Renderer renderer;
+    private final Input input;
+    private final GLFWInput glfwInput;
     private final World world;
     private final RenderExtractor renderExtractor;
     private final AssetCache assetCache;
@@ -57,6 +63,8 @@ public final class Tengoku implements Runnable, AutoCloseable {
         renderer = new Renderer();
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
+        input = new Input();
+        glfwInput = new GLFWInput(window.getHandle(), input);
         world = new World();
         renderExtractor = new RenderExtractor();
         assetCache = new AssetCache();
@@ -134,14 +142,20 @@ public final class Tengoku implements Runnable, AutoCloseable {
         while (!window.shouldClose()) {
             time.startFrame();
 
-            while (time.shouldTick()) {
-//                update(time.getFixedDeltaTime());   // Update
+            glfw.pollEvents();
 
+            while (time.shouldTick()) {
                 world.getComponent(world.getEntity(1), TransformComponent.class).rotate(
                         new Quaternionf().rotationY((float) (1.0f * time.getFixedDeltaTime()))
                 );
 
+                if (input.isKeyPressed(KeyCode.ESCAPE)) {
+                    window.requestClose();
+                }
+
                 time.completeTick();
+
+                input.endTick();
             }
 
             int width = window.getFramebufferWidth();
@@ -155,7 +169,6 @@ public final class Tengoku implements Runnable, AutoCloseable {
             }
 
             window.swapBuffers();
-            glfw.pollEvents();
 
             time.endFrame();
         }
@@ -169,6 +182,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         renderExtractor.close();
         renderer.close();
+        glfwInput.close();
         window.close();
         glfw.close();
     }
