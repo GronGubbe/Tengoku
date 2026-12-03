@@ -102,7 +102,9 @@ public final class Input {
 
         mouseButtonsPressed.clear();
         mouseButtonsReleased.clear();
+    }
 
+    public void endFrame() {
         mouseDeltaX = 0.0;
         mouseDeltaY = 0.0;
     }

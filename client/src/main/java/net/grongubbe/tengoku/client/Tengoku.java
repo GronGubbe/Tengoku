@@ -6,7 +6,7 @@ import net.grongubbe.tengoku.client.ecs.ISystem;
 import net.grongubbe.tengoku.client.ecs.components.*;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.World;
-import net.grongubbe.tengoku.client.ecs.systems.FirstPersonCameraSystem;
+import net.grongubbe.tengoku.client.ecs.systems.FreeFlyCameraSystem;
 import net.grongubbe.tengoku.client.gltf.GlbLoader;
 import net.grongubbe.tengoku.client.input.Input;
 import net.grongubbe.tengoku.client.input.KeyCode;
@@ -73,7 +73,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
         assetCache = new AssetCache();
         glbLoader = new GlbLoader();
 
-        systems.add(new FirstPersonCameraSystem(world, input));
+        systems.add(new FreeFlyCameraSystem(world, input));
 
         createCamera();
         createObject();
@@ -90,11 +90,11 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         CameraComponent camera = new CameraComponent();
 
-        FirstPersonCameraComponent firstPersonCameraComponent = new FirstPersonCameraComponent();
+        FreeFlyControllerComponent freeFlyControllerComponent = new FreeFlyControllerComponent();
 
         world.addComponent(entity, transform);
         world.addComponent(entity, camera);
-        world.addComponent(entity, firstPersonCameraComponent);
+        world.addComponent(entity, freeFlyControllerComponent);
     }
 
     private void createObject() {
@@ -112,12 +112,6 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         transform.setPosition(0.0f, -0.25f, 0.0f);
         transform.setScale(0.25f);
-
-        transform.setRotation(new Quaternionf().rotateXYZ(
-                (float) Math.toRadians(20),
-                (float) Math.toRadians(30),
-                0.0f
-        ));
 
         world.addComponent(entity, transform);
         world.addComponent(entity, new ModelComponent(modelAsset));
@@ -152,9 +146,15 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
             glfw.pollEvents();
 
+            for (ISystem system : systems) {
+                if (system instanceof FreeFlyCameraSystem freeFlyCameraSystem) {
+                    freeFlyCameraSystem.updateMouseLook();
+                }
+            }
+
             while (time.shouldTick()) {
                 for (ISystem system : systems) {
-                    system.update((float) time.getDeltaTime());
+                    system.update((float) time.getFixedDeltaTime());
                 }
 
                 world.getComponent(world.getEntity(1), TransformComponent.class).rotate(
@@ -182,6 +182,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
             window.swapBuffers();
 
+            input.endFrame();
             time.endFrame();
         }
     }
