@@ -95,7 +95,7 @@ public final class TextureAsset implements IAsset {
         }
 
         public Builder pixelData(byte[] pixelData) {
-            this.pixelData = Objects.requireNonNull(pixelData).clone();
+            this.pixelData = Objects.requireNonNull(pixelData, "pixelData").clone();
             return this;
         }
 
@@ -110,22 +110,22 @@ public final class TextureAsset implements IAsset {
         }
 
         public Builder magFilter(MagFilter magFilter) {
-            this.magFilter = Objects.requireNonNull(magFilter);
+            this.magFilter = Objects.requireNonNull(magFilter, "magFilter");
             return this;
         }
 
         public Builder minFilter(MinFilter minFilter) {
-            this.minFilter = Objects.requireNonNull(minFilter);
+            this.minFilter = Objects.requireNonNull(minFilter, "minFilter");
             return this;
         }
 
         public Builder horizontalWrap(WrapMode horizontalWrap) {
-            this.horizontalWrap = Objects.requireNonNull(horizontalWrap);
+            this.horizontalWrap = Objects.requireNonNull(horizontalWrap, "horizontalWrap");
             return this;
         }
 
         public Builder verticalWrap(WrapMode verticalWrap) {
-            this.verticalWrap = Objects.requireNonNull(verticalWrap);
+            this.verticalWrap = Objects.requireNonNull(verticalWrap, "verticalWrap");
             return this;
         }
 

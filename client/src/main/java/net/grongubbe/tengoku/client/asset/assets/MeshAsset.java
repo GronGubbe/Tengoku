@@ -105,7 +105,7 @@ public final class MeshAsset implements IAsset {
         }
 
         public Builder positions(float[] positions) {
-            this.positions = Objects.requireNonNull(positions).clone();
+            this.positions = Objects.requireNonNull(positions, "positions").clone();
             return this;
         }
 
@@ -120,7 +120,7 @@ public final class MeshAsset implements IAsset {
         }
 
         public Builder textureCoordinates(int texCoordIndex, float[] textureCoordinates) {
-            this.textureCoordinates.put(texCoordIndex, Objects.requireNonNull(textureCoordinates).clone());
+            this.textureCoordinates.put(texCoordIndex, Objects.requireNonNull(textureCoordinates, "textureCoordinates").clone());
             return this;
         }
 
@@ -135,7 +135,7 @@ public final class MeshAsset implements IAsset {
         }
 
         public Builder primitiveMode(PrimitiveMode primitiveMode) {
-            this.primitiveMode = Objects.requireNonNull(primitiveMode);
+            this.primitiveMode = Objects.requireNonNull(primitiveMode, "primitiveMode");
             return this;
         }
 
