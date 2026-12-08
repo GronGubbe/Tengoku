@@ -1,10 +1,15 @@
 package net.grongubbe.tengoku.client.ecs;
 
 import java.util.*;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
-final public class World {
+public final class World {
     private final Map<Class<? extends IComponent>, ComponentStore<? extends IComponent>> stores = new HashMap<>();
     private final Set<Integer> entities = new HashSet<>();
+
+    private Consumer<Entity> entityRemovingCallback = _ -> {};
+    private BiConsumer<Entity, Class<? extends IComponent>> componentRemovingCallback = (_, _) -> {};
 
     private int nextId = 0;
 
@@ -57,6 +62,7 @@ final public class World {
 
     public void removeEntity(Entity entity) {
         if (entityExists(entity.id())) {
+            entityRemovingCallback.accept(entity);
             List<IComponent> components = getComponents(entity);
 
             for (IComponent component : components) {
@@ -65,6 +71,14 @@ final public class World {
 
             entities.remove(entity.id());
         }
+    }
+
+    public void setEntityRemovingCallback(Consumer<Entity> callback) {
+        this.entityRemovingCallback = Objects.requireNonNull(callback, "callback");
+    }
+
+    public void setComponentRemovingCallback(BiConsumer<Entity, Class<? extends IComponent>> callback) {
+        this.componentRemovingCallback = Objects.requireNonNull(callback, "callback");
     }
 
     @SuppressWarnings("unchecked")
@@ -108,13 +122,32 @@ final public class World {
         return null;
     }
 
-    public <T extends IComponent> void removeComponent(Entity entity, Class<T> component) {
+    public <T extends IComponent> boolean hasComponent(Entity entity, Class<T> component) {
         if (entityExists(entity.id())) {
             ComponentStore<?> store = stores.get(component);
 
-            if (store != null) {
-                store.remove(entity.id());
+            if (store == null) {
+                return false;
             }
+
+            return store.has(entity.id());
         }
+
+        return false;
+    }
+
+    public <T extends IComponent> void removeComponent(Entity entity, Class<T> component) {
+        if (!entityExists(entity.id())) {
+            return;
+        }
+
+        ComponentStore<?> store = stores.get(component);
+
+        if (store == null || !store.has(entity.id())) {
+            return;
+        }
+
+        componentRemovingCallback.accept(entity, component);
+        store.remove(entity.id());
     }
 }

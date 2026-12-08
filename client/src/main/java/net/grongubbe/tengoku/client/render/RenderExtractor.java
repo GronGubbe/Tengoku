@@ -1,12 +1,11 @@
 package net.grongubbe.tengoku.client.render;
 
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
-import net.grongubbe.tengoku.client.ecs.components.CameraComponent;
-import net.grongubbe.tengoku.client.ecs.components.ModelComponent;
-import net.grongubbe.tengoku.client.ecs.components.PointLightComponent;
-import net.grongubbe.tengoku.client.ecs.components.TransformComponent;
+import net.grongubbe.tengoku.client.ecs.components.*;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.World;
+import net.grongubbe.tengoku.client.ecs.systems.EntityHierarchy;
+import net.grongubbe.tengoku.client.ecs.transform.TransformService;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMaterial;
 import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMesh;
@@ -41,22 +40,28 @@ public final class RenderExtractor implements AutoCloseable {
         interpolatedRotation.set(cameraTransform.rotation());
         interpolatedScale.set(1.0f);
 
-        transformMatrix.translationRotateScale(interpolatedPosition, interpolatedRotation, interpolatedScale);
+        Matrix4f cameraLocalMatrix = new Matrix4f().translationRotateScale(interpolatedPosition, interpolatedRotation, interpolatedScale);
+        Matrix4f cameraWorldMatrix = new Matrix4f(cameraLocalMatrix);
 
-        Matrix4f viewMatrix = new Matrix4f(transformMatrix).invert();
+        if (world.hasComponent(camera, HierarchyComponent.class)) {
+            Entity parent = world.getComponent(camera, HierarchyComponent.class).getParent();
+
+            if (parent != null) {
+                Matrix4f parentWorldMatrix = world.getComponent(parent, TransformComponent.class).interpolatedWorldMatrix(alpha, new Matrix4f());
+                parentWorldMatrix.mul(cameraLocalMatrix, cameraWorldMatrix);
+            }
+        }
+
+        Matrix4f viewMatrix = new Matrix4f(cameraWorldMatrix).invert();
         Matrix4f projectionMatrix = new Matrix4f().perspective(cameraComponent.fieldOfView(), aspectRatio, cameraComponent.nearPlane(), cameraComponent.farPlane());
 
+        cameraWorldMatrix.getTranslation(interpolatedPosition);
         CameraData cameraData = new CameraData(viewMatrix, projectionMatrix, new Vector3f(interpolatedPosition));
 
         for (Entity entity : models) {
-            TransformComponent transform = world.getComponent(entity, TransformComponent.class);
             ModelComponent model = world.getComponent(entity, ModelComponent.class);
 
-            transform.interpolatedPosition(alpha, interpolatedPosition);
-            transform.interpolatedRotation(alpha, interpolatedRotation);
-            transform.interpolatedScale(alpha, interpolatedScale);
-
-            transformMatrix.translationRotateScale(interpolatedPosition, interpolatedRotation, interpolatedScale);
+            world.getComponent(entity, TransformComponent.class).interpolatedWorldMatrix(alpha, transformMatrix);
 
             for (ModelAsset.ModelPart part : model.getModelAsset().getModelParts()) {
                 GpuMesh gpuMesh = gpuResourceCache.getOrCreate(part.mesh(), GpuMesh.class, GpuMesh::fromMeshAsset);
@@ -70,10 +75,10 @@ public final class RenderExtractor implements AutoCloseable {
         }
 
         for (Entity entity : lights) {
-            TransformComponent transform = world.getComponent(entity, TransformComponent.class);
             PointLightComponent light = world.getComponent(entity, PointLightComponent.class);
 
-            transform.interpolatedPosition(alpha, interpolatedPosition);
+            Matrix4f worldMatrix = world.getComponent(entity, TransformComponent.class).interpolatedWorldMatrix(alpha, new Matrix4f());
+            worldMatrix.getTranslation(interpolatedPosition);
 
             pointLightData.add(new PointLightData(new Vector3f(interpolatedPosition), light.color(), light.intensity()));
         }

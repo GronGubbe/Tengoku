@@ -2,11 +2,13 @@ package net.grongubbe.tengoku.client;
 
 import net.grongubbe.tengoku.client.asset.AssetCache;
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
-import net.grongubbe.tengoku.client.ecs.ISystem;
-import net.grongubbe.tengoku.client.ecs.components.*;
 import net.grongubbe.tengoku.client.ecs.Entity;
+import net.grongubbe.tengoku.client.ecs.ISystem;
 import net.grongubbe.tengoku.client.ecs.World;
-import net.grongubbe.tengoku.client.ecs.systems.FreeFlyCameraSystem;
+import net.grongubbe.tengoku.client.ecs.components.*;
+import net.grongubbe.tengoku.client.ecs.systems.EntityHierarchy;
+import net.grongubbe.tengoku.client.ecs.systems.FreeFlyControllerSystem;
+import net.grongubbe.tengoku.client.ecs.transform.TransformService;
 import net.grongubbe.tengoku.client.gltf.GlbLoader;
 import net.grongubbe.tengoku.client.input.Input;
 import net.grongubbe.tengoku.client.input.KeyCode;
@@ -15,7 +17,8 @@ import net.grongubbe.tengoku.client.options.OptionsManager;
 import net.grongubbe.tengoku.client.platform.GLFWContext;
 import net.grongubbe.tengoku.client.platform.GLFWInput;
 import net.grongubbe.tengoku.client.platform.Window;
-import net.grongubbe.tengoku.client.render.*;
+import net.grongubbe.tengoku.client.render.RenderExtractor;
+import net.grongubbe.tengoku.client.render.Renderer;
 import net.grongubbe.tengoku.common.io.AppPaths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -43,6 +46,8 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private final RenderExtractor renderExtractor;
     private final AssetCache assetCache;
     private final GlbLoader glbLoader;
+    private final TransformService transformService;
+    private final EntityHierarchy entityHierarchy;
 
     private final List<ISystem> systems = new ArrayList<>();
 
@@ -72,20 +77,26 @@ public final class Tengoku implements Runnable, AutoCloseable {
         renderExtractor = new RenderExtractor();
         assetCache = new AssetCache();
         glbLoader = new GlbLoader();
+        transformService = new TransformService(world);
+        entityHierarchy = new EntityHierarchy(world);
 
-        systems.add(new FreeFlyCameraSystem(world, input));
+        world.setEntityRemovingCallback(entityHierarchy::onEntityRemoving);
+        world.setComponentRemovingCallback(entityHierarchy::onComponentRemoving);
 
-        createCamera();
-        createObject();
+        systems.add(new FreeFlyControllerSystem(world, input));
 
-        createLight(new Vector3f(0.0f, 0.25f, 2.0f), new Vector3f(1.0f, 1.0f, 1.0f));
-//        createLight(new Vector3f(-2.0f, 2.0f, 0.0f), new Vector3f(1.0f, 1.0f, 1.0f));
+        Entity cameraEntity = createCamera();
+        Entity lightEntity = createLight(new Vector3f(0.0f, 0.0f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
+
+        createObject(new Vector3f(0.0f, -0.25f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
+
+        entityHierarchy.setParent(lightEntity, cameraEntity);
     }
 
-    private void createCamera() {
+    private Entity createCamera() {
         Entity entity = world.createEntity();
 
-        TransformComponent transform = new TransformComponent();
+        TransformComponent transform = new TransformComponent(entity, transformService);
         transform.setPosition(0.0f, 0.25f, 1.0f);
 
         CameraComponent camera = new CameraComponent();
@@ -95,39 +106,46 @@ public final class Tengoku implements Runnable, AutoCloseable {
         world.addComponent(entity, transform);
         world.addComponent(entity, camera);
         world.addComponent(entity, freeFlyControllerComponent);
+        world.addComponent(entity, new HierarchyComponent());
+
+        return entity;
     }
 
-    private void createObject() {
+    private void createObject(Vector3f position, Vector3f scale, String path) {
         ModelAsset modelAsset;
 
         try {
-            modelAsset = assetCache.load("models/goblet.glb", ModelAsset.class, glbLoader::load);
+            modelAsset = assetCache.load(path, ModelAsset.class, glbLoader::load);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
 
         Entity entity = world.createEntity();
 
-        TransformComponent transform = new TransformComponent();
+        TransformComponent transform = new TransformComponent(entity, transformService);
 
-        transform.setPosition(0.0f, -0.25f, 0.0f);
-        transform.setScale(0.25f);
+        transform.setPosition(position);
+        transform.setScale(scale);
 
         world.addComponent(entity, transform);
         world.addComponent(entity, new ModelComponent(modelAsset));
+        world.addComponent(entity, new HierarchyComponent());
     }
 
-    private void createLight(Vector3f position, Vector3f color) {
+    private Entity createLight(Vector3f position, Vector3f color) {
         Entity entity = world.createEntity();
 
-        TransformComponent transform = new TransformComponent();
+        TransformComponent transform = new TransformComponent(entity, transformService);
         transform.setPosition(position);
 
-        PointLightComponent light = new PointLightComponent(new Vector3f(1.0f, 1.0f, 1.0f), 10.0f);
+        PointLightComponent light = new PointLightComponent(new Vector3f(1.0f, 1.0f, 1.0f), 5.0f);
         light.setColor(color);
 
         world.addComponent(entity, transform);
         world.addComponent(entity, light);
+        world.addComponent(entity, new HierarchyComponent());
+
+        return entity;
     }
 
     public void init() {
@@ -149,52 +167,61 @@ public final class Tengoku implements Runnable, AutoCloseable {
         while (!window.shouldClose()) {
             time.startFrame();
 
-            glfw.pollEvents();
-
-            for (ISystem system : systems) {
-                if (system instanceof FreeFlyCameraSystem freeFlyCameraSystem) {
-                    freeFlyCameraSystem.updateMouseLook();
-                }
-            }
+            updateFrame();
 
             while (time.shouldTick()) {
-                for (Entity entity : world.query(TransformComponent.class)) {
-                    TransformComponent transformComponent = world.getComponent(entity, TransformComponent.class);
-
-                    transformComponent.savePreviousState();
-                }
-
-                for (ISystem system : systems) {
-                    system.update((float) time.getFixedDeltaTime());
-                }
-
-                world.getComponent(world.getEntity(1), TransformComponent.class).rotate(
-                        new Quaternionf().rotationY((float) (1.0f * time.getFixedDeltaTime()))
-                );
-
-                if (input.isKeyPressed(KeyCode.ESCAPE)) {
-                    window.requestClose();
-                }
-
-                time.completeTick();
-
-                input.endTick();
+                tick();
             }
 
-            int width = window.getFramebufferWidth();
-            int height = window.getFramebufferHeight();
-
-            if (width > 0 && height > 0) {
-                float aspectRatio = (float) width / height;
-
-                RenderFrame renderFrame = renderExtractor.extract(world, aspectRatio, time.getAlpha());
-                renderer.render(renderFrame);
-            }
+            render();
 
             window.swapBuffers();
 
             input.endFrame();
             time.endFrame();
+        }
+    }
+
+    private void updateFrame() {
+        glfw.pollEvents();
+
+        for (ISystem system : systems) {
+            if (system instanceof FreeFlyControllerSystem controllerSystem) {
+                controllerSystem.updateMouseLook();
+            }
+        }
+    }
+
+    private void tick() {
+        for (Entity entity : world.query(TransformComponent.class)) {
+            TransformComponent transform = world.getComponent(entity, TransformComponent.class);
+            transform.savePreviousState();
+        }
+
+        for (ISystem system : systems) {
+            system.update((float) time.getFixedDeltaTime());
+        }
+
+        world.getComponent(world.getEntity(2), TransformComponent.class).rotate(
+                new Quaternionf().rotationY((float) (1.0f * time.getFixedDeltaTime()))
+        );
+
+        if (input.isKeyPressed(KeyCode.ESCAPE)) {
+            window.requestClose();
+        }
+
+        time.completeTick();
+        input.endTick();
+    }
+
+    private void render() {
+        int width = window.getFramebufferWidth();
+        int height = window.getFramebufferHeight();
+
+        if (width > 0 && height > 0) {
+            float aspectRatio = (float) width / height;
+
+            renderer.render(renderExtractor.extract(world, aspectRatio, time.getAlpha()));
         }
     }
 

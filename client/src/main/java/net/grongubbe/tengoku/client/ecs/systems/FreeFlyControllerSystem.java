@@ -5,36 +5,38 @@ import net.grongubbe.tengoku.client.ecs.ISystem;
 import net.grongubbe.tengoku.client.ecs.World;
 import net.grongubbe.tengoku.client.ecs.components.CameraComponent;
 import net.grongubbe.tengoku.client.ecs.components.FreeFlyControllerComponent;
+import net.grongubbe.tengoku.client.ecs.components.HierarchyComponent;
 import net.grongubbe.tengoku.client.ecs.components.TransformComponent;
 import net.grongubbe.tengoku.client.input.Input;
 import net.grongubbe.tengoku.client.input.KeyCode;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.List;
 
-public final class FreeFlyCameraSystem implements ISystem {
+public final class FreeFlyControllerSystem implements ISystem {
     private static final float MAX_PITCH = (float) Math.toRadians(89.0);
 
     private final World world;
     private final Input input;
 
-    public FreeFlyCameraSystem(World world, Input input) {
+    public FreeFlyControllerSystem(World world, Input input) {
         this.world = world;
         this.input = input;
     }
 
     public void updateMouseLook() {
-        List<Entity> cameras = world.query(TransformComponent.class, CameraComponent.class, FreeFlyControllerComponent.class);
+        List<Entity> entities = world.query(TransformComponent.class, FreeFlyControllerComponent.class);
 
-        if (cameras.isEmpty()) {
+        if (entities.isEmpty()) {
             return;
         }
 
-        Entity camera = cameras.getFirst();
+        Entity entity = entities.getFirst();
 
-        TransformComponent transform = world.getComponent(camera, TransformComponent.class);
-        FreeFlyControllerComponent controller = world.getComponent(camera, FreeFlyControllerComponent.class);
+        TransformComponent transform = world.getComponent(entity, TransformComponent.class);
+        FreeFlyControllerComponent controller = world.getComponent(entity, FreeFlyControllerComponent.class);
 
         float mouseDeltaX = (float) input.getMouseDeltaX();
         float mouseDeltaY = (float) input.getMouseDeltaY();
@@ -59,16 +61,16 @@ public final class FreeFlyCameraSystem implements ISystem {
 
     @Override
     public void update(float deltaTime) {
-        List<Entity> cameras = world.query(TransformComponent.class, CameraComponent.class, FreeFlyControllerComponent.class);
+        List<Entity> entities = world.query(TransformComponent.class, CameraComponent.class, FreeFlyControllerComponent.class);
 
-        if (cameras.isEmpty()) {
+        if (entities.isEmpty()) {
             return;
         }
 
-        Entity camera = cameras.getFirst();
+        Entity entity = entities.getFirst();
 
-        TransformComponent transform = world.getComponent(camera, TransformComponent.class);
-        FreeFlyControllerComponent controller = world.getComponent(camera, FreeFlyControllerComponent.class);
+        TransformComponent transform = world.getComponent(entity, TransformComponent.class);
+        FreeFlyControllerComponent controller = world.getComponent(entity, FreeFlyControllerComponent.class);
 
         Quaternionf rotation = transform.rotation();
 
@@ -104,7 +106,7 @@ public final class FreeFlyCameraSystem implements ISystem {
             movement.add(right);
         }
 
-        if (input.isKeyDown(KeyCode.L_SHIFT)) {
+        if (input.isKeyDown(KeyCode.SPACE)) {
             movement.add(up);
         }
 
@@ -117,7 +119,30 @@ public final class FreeFlyCameraSystem implements ISystem {
         }
 
         movement.normalize();
-        movement.mul(controller.getMoveSpeed() * deltaTime);
-        transform.translate(movement);
+
+        Matrix4f parentWorldMatrix = new Matrix4f();
+
+        if (world.hasComponent(entity, HierarchyComponent.class)) {
+            Entity parent = world.getComponent(entity, HierarchyComponent.class).getParent();
+
+            if (parent != null) {
+                TransformComponent parentTransform = world.getComponent(parent, TransformComponent.class);
+                parentTransform.worldMatrix(parentWorldMatrix);
+            }
+        }
+
+        if (Math.abs(parentWorldMatrix.determinant()) < 1.0e-8f) {
+            throw new IllegalStateException("Cannot move an entity under a parent with a non-invertible world matrix");
+        }
+
+        Vector3f worldMovement = new Vector3f(movement);
+
+        parentWorldMatrix.transformDirection(worldMovement);
+        worldMovement.normalize();
+        worldMovement.mul(controller.getMoveSpeed() * deltaTime);
+
+        Vector3f localMovement = new Matrix4f(parentWorldMatrix).invert().transformDirection(worldMovement);
+
+        transform.translate(localMovement);
     }
 }
