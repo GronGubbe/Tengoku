@@ -88,7 +88,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
         Entity cameraEntity = createCamera();
         Entity lightEntity = createLight(new Vector3f(0.0f, 0.0f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
 
-        createObject(new Vector3f(0.0f, -0.25f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
+        createObject(new Vector3f(0.0f, -0.25f, 0.0f), new Vector3f(0.25f), "models/sword.glb");
 
         entityHierarchy.setParent(lightEntity, cameraEntity);
     }

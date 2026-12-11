@@ -99,8 +99,12 @@ public final class GpuMaterial implements IGpuResource<MaterialAsset> {
             baseColorTexture = materialAsset.getBaseColorTexture() != null
                     ? createTexture(materialAsset.getBaseColorTexture(), GL_SRGB8_ALPHA8)
                     : createDefaultBaseColorTexture();
-            metallicRoughnessTexture = createTexture(materialAsset.getMetallicRoughnessTexture(), GL_RGBA8);
-            normalTexture = createTexture(materialAsset.getNormalTexture(), GL_RGBA8);
+            metallicRoughnessTexture = materialAsset.getMetallicRoughnessTexture() != null
+                    ? createTexture(materialAsset.getMetallicRoughnessTexture(), GL_RGBA8)
+                    : createMetallicRoughnessTexture();
+            normalTexture = materialAsset.getNormalTexture() != null
+                    ? createTexture(materialAsset.getNormalTexture(), GL_RGBA8)
+                    : createNormalTexture();
             occlusionTexture = createTexture(materialAsset.getOcclusionTexture(), GL_RGBA8);
             emissiveTexture = createTexture(materialAsset.getEmissiveTexture(), GL_SRGB8_ALPHA8);
 
@@ -167,6 +171,32 @@ public final class GpuMaterial implements IGpuResource<MaterialAsset> {
 
         TextureAsset textureAsset = TextureAsset.builder().width(decodedImage.width()).height(decodedImage.height()).pixelData(decodedImage.pixelData()).build();
         return createTexture(textureAsset, GL_SRGB8_ALPHA8);
+    }
+
+    private static GpuTexture createMetallicRoughnessTexture() {
+        ImageDecoder.DecodedImage decodedImage;
+
+        try {
+            decodedImage = ImageDecoder.decodeImage(ResourceLoader.readBytes("textures/defaultMetallicRoughnessTexture.png"));
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load default metallic roughness texture", e);
+        }
+
+        TextureAsset textureAsset = TextureAsset.builder().width(decodedImage.width()).height(decodedImage.height()).pixelData(decodedImage.pixelData()).build();
+        return createTexture(textureAsset, GL_RGBA8);
+    }
+
+    private static GpuTexture createNormalTexture() {
+        ImageDecoder.DecodedImage decodedImage;
+
+        try {
+            decodedImage = ImageDecoder.decodeImage(ResourceLoader.readBytes("textures/defaultNormalTexture.png"));
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to load default normal texture", e);
+        }
+
+        TextureAsset textureAsset = TextureAsset.builder().width(decodedImage.width()).height(decodedImage.height()).pixelData(decodedImage.pixelData()).build();
+        return createTexture(textureAsset, GL_RGBA8);
     }
 
     private static void closeTextures(GpuTexture... textures) {
