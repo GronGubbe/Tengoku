@@ -36,6 +36,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(Tengoku.class);
 
     private final OptionsManager optionsManager;
+    private final ClientConfig clientConfig;
     private final Time time;
     private final GLFWContext glfw;
     private final Window window;
@@ -63,10 +64,11 @@ public final class Tengoku implements Runnable, AutoCloseable {
         }
 
         optionsManager = new OptionsManager(appDirectory.resolve("options.json"));
+        clientConfig = new ClientConfig("properties.properties");
 
-        time = new Time(Options.TPS.getValue());
+        time = new Time(clientConfig.getTargetTps());
         glfw = new GLFWContext();
-        window = new Window("Tengoku", Options.WINDOW_WIDTH.getValue(), Options.WINDOW_HEIGHT.getValue(), Options.VSYNC.getValue());
+        window = new Window("Tengoku", clientConfig.getWindowWidth(), clientConfig.getWindowHeight(), Options.VSYNC.getValue());
         renderer = new Renderer();
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         window.hideCursor();
@@ -89,6 +91,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
         Entity lightEntity = createLight(new Vector3f(0.0f, 0.0f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
 
         createObject(new Vector3f(0.0f, -0.25f, 0.0f), new Vector3f(0.25f), "models/sword.glb");
+        createObject(new Vector3f(0.0f, -0.5f, 0.0f), new Vector3f(1f), "models/concrete_floor.glb");
 
         entityHierarchy.setParent(lightEntity, cameraEntity);
     }

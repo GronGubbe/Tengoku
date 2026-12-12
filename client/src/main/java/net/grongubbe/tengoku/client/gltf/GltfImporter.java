@@ -461,6 +461,10 @@ final class GltfImporter {
         Matrix4f worldTransform = new Matrix4f(parentTransform).mul(localTransform);
 
         if (meshIndex != null) {
+            if (!Float.isFinite(worldTransform.determinant()) || worldTransform.determinant() == 0.0f) {
+                throw new IllegalArgumentException("glTF node '" + (node.name() != null ? node.name() : "<unnamed>") + "' has a singular or non-finite world transform");
+            }
+
             List<MeshAsset> primitives = meshAssets.get(meshIndex);
 
             for (int i = 0; i < primitives.size(); i++) {
