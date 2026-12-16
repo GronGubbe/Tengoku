@@ -2,6 +2,11 @@ package net.grongubbe.tengoku.client;
 
 import net.grongubbe.tengoku.client.asset.AssetCache;
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
+import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
+import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
+import net.grongubbe.tengoku.client.asset.assets.TextureDefaults;
+import net.grongubbe.tengoku.client.asset.loaders.ShaderLoader;
+import net.grongubbe.tengoku.client.asset.loaders.TextureLoader;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.ISystem;
 import net.grongubbe.tengoku.client.ecs.World;
@@ -9,6 +14,7 @@ import net.grongubbe.tengoku.client.ecs.components.*;
 import net.grongubbe.tengoku.client.ecs.systems.EntityHierarchy;
 import net.grongubbe.tengoku.client.ecs.systems.FreeFlyControllerSystem;
 import net.grongubbe.tengoku.client.ecs.transform.TransformService;
+import net.grongubbe.tengoku.client.enums.texture.ColorSpace;
 import net.grongubbe.tengoku.client.gltf.GlbLoader;
 import net.grongubbe.tengoku.client.input.Input;
 import net.grongubbe.tengoku.client.input.KeyCode;
@@ -19,6 +25,7 @@ import net.grongubbe.tengoku.client.platform.GLFWInput;
 import net.grongubbe.tengoku.client.platform.Window;
 import net.grongubbe.tengoku.client.render.RenderExtractor;
 import net.grongubbe.tengoku.client.render.Renderer;
+import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.common.io.AppPaths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -46,6 +53,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private final World world;
     private final RenderExtractor renderExtractor;
     private final AssetCache assetCache;
+    private final GpuResourceCache gpuResourceCache;
     private final GlbLoader glbLoader;
     private final TransformService transformService;
     private final EntityHierarchy entityHierarchy;
@@ -69,15 +77,38 @@ public final class Tengoku implements Runnable, AutoCloseable {
         time = new Time(clientConfig.getTargetTps());
         glfw = new GLFWContext();
         window = new Window("Tengoku", clientConfig.getWindowWidth(), clientConfig.getWindowHeight(), Options.VSYNC.getValue());
-        renderer = new Renderer();
+        assetCache = new AssetCache();
+        gpuResourceCache = new GpuResourceCache();
+        ShaderAsset shaderAsset;
+        TextureDefaults textureDefaults;
+
+        try {
+            shaderAsset = assetCache.load("shaders/default", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load default shader", e);
+        }
+
+        renderer = new Renderer(shaderAsset, gpuResourceCache);
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
         input = new Input();
         glfwInput = new GLFWInput(window.getHandle(), input);
         world = new World();
-        renderExtractor = new RenderExtractor();
-        assetCache = new AssetCache();
+
+        try {
+            textureDefaults = new TextureDefaults(
+                    assetCache.load("textures/defaultBaseColorTexture.png", TextureAsset.class, path -> TextureLoader.load(path, ColorSpace.SRGB)),
+                    assetCache.load("textures/defaultMetallicRoughnessTexture.png", TextureAsset.class, path -> TextureLoader.load(path, ColorSpace.Linear)),
+                    assetCache.load("textures/defaultNormalTexture.png", TextureAsset.class, path -> TextureLoader.load(path, ColorSpace.Linear)),
+                    assetCache.load("textures/defaultOcclusionTexture.png", TextureAsset.class, path -> TextureLoader.load(path, ColorSpace.Linear)),
+                    assetCache.load("textures/defaultEmissiveTexture.png", TextureAsset.class, path -> TextureLoader.load(path, ColorSpace.SRGB))
+            );
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load default material textures", e);
+        }
+
+        renderExtractor = new RenderExtractor(gpuResourceCache, textureDefaults);
         glbLoader = new GlbLoader();
         transformService = new TransformService(world);
         entityHierarchy = new EntityHierarchy(world);
@@ -90,8 +121,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
         Entity cameraEntity = createCamera();
         Entity lightEntity = createLight(new Vector3f(0.0f, 0.0f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
 
-        createObject(new Vector3f(0.0f, -0.25f, 0.0f), new Vector3f(0.25f), "models/sword.glb");
-        createObject(new Vector3f(0.0f, -0.5f, 0.0f), new Vector3f(1f), "models/concrete_floor.glb");
+        createObject(new Vector3f(0.0f, -0.25f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
 
         entityHierarchy.setParent(lightEntity, cameraEntity);
     }
@@ -234,8 +264,8 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         initialized = false;
 
-        renderExtractor.close();
         renderer.close();
+        gpuResourceCache.close();
         glfwInput.close();
         window.close();
         glfw.close();

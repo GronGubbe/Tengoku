@@ -2,18 +2,13 @@ package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.MaterialAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
-import net.grongubbe.tengoku.client.image.ImageDecoder;
+import net.grongubbe.tengoku.client.asset.assets.TextureDefaults;
 import net.grongubbe.tengoku.client.enums.material.AlphaMode;
+import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
 import net.grongubbe.tengoku.client.render.gpu.shader.Uniforms;
-import net.grongubbe.tengoku.common.io.ResourceLoader;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-
-import java.io.IOException;
-
-import static org.lwjgl.opengl.GL11C.GL_RGBA8;
-import static org.lwjgl.opengl.GL21C.GL_SRGB8_ALPHA8;
 
 public final class GpuMaterial implements IGpuResource<MaterialAsset> {
     private final Vector4f baseColorFactor;
@@ -88,57 +83,44 @@ public final class GpuMaterial implements IGpuResource<MaterialAsset> {
         this.doubleSided = doubleSided;
     }
 
-    public static GpuMaterial fromMaterialAsset(MaterialAsset materialAsset) {
-        GpuTexture baseColorTexture = null;
-        GpuTexture metallicRoughnessTexture = null;
-        GpuTexture normalTexture = null;
-        GpuTexture occlusionTexture = null;
-        GpuTexture emissiveTexture = null;
+    public static GpuMaterial fromAsset(MaterialAsset materialAsset, GpuResourceCache gpuResourceCache, TextureDefaults defaults) {
+        GpuTexture baseColorTexture = getTexture(materialAsset.getBaseColorTexture(), defaults.baseColor(), gpuResourceCache);
+        GpuTexture metallicRoughnessTexture = getTexture(materialAsset.getMetallicRoughnessTexture(), defaults.metallicRoughness(), gpuResourceCache);
+        GpuTexture normalTexture = getTexture(materialAsset.getNormalTexture(), defaults.normal(), gpuResourceCache);
+        GpuTexture occlusionTexture = getTexture(materialAsset.getOcclusionTexture(), defaults.occlusion(), gpuResourceCache);
+        GpuTexture emissiveTexture = getTexture(materialAsset.getEmissiveTexture(), defaults.emissive(), gpuResourceCache);
 
-        try {
-            baseColorTexture = materialAsset.getBaseColorTexture() != null
-                    ? createTexture(materialAsset.getBaseColorTexture(), GL_SRGB8_ALPHA8)
-                    : createDefaultBaseColorTexture();
-            metallicRoughnessTexture = materialAsset.getMetallicRoughnessTexture() != null
-                    ? createTexture(materialAsset.getMetallicRoughnessTexture(), GL_RGBA8)
-                    : createMetallicRoughnessTexture();
-            normalTexture = materialAsset.getNormalTexture() != null
-                    ? createTexture(materialAsset.getNormalTexture(), GL_RGBA8)
-                    : createNormalTexture();
-            occlusionTexture = createTexture(materialAsset.getOcclusionTexture(), GL_RGBA8);
-            emissiveTexture = createTexture(materialAsset.getEmissiveTexture(), GL_SRGB8_ALPHA8);
+        return new GpuMaterial(
+                materialAsset.getBaseColorFactor(),
+                baseColorTexture,
+                materialAsset.getBaseColorTexCoord(),
 
-            return new GpuMaterial(
-                    materialAsset.getBaseColorFactor(),
-                    baseColorTexture,
-                    materialAsset.getBaseColorTexCoord(),
+                materialAsset.getMetallicFactor(),
+                materialAsset.getRoughnessFactor(),
+                metallicRoughnessTexture,
+                materialAsset.getMetallicRoughnessTexCoord(),
 
-                    materialAsset.getMetallicFactor(),
-                    materialAsset.getRoughnessFactor(),
-                    metallicRoughnessTexture,
-                    materialAsset.getMetallicRoughnessTexCoord(),
+                normalTexture,
+                materialAsset.getNormalTexCoord(),
+                materialAsset.getNormalScale(),
 
-                    normalTexture,
-                    materialAsset.getNormalTexCoord(),
-                    materialAsset.getNormalScale(),
+                occlusionTexture,
+                materialAsset.getOcclusionTexCoord(),
+                materialAsset.getOcclusionStrength(),
 
-                    occlusionTexture,
-                    materialAsset.getOcclusionTexCoord(),
-                    materialAsset.getOcclusionStrength(),
+                materialAsset.getEmissiveFactor(),
+                emissiveTexture,
+                materialAsset.getEmissiveTexCoord(),
 
-                    materialAsset.getEmissiveFactor(),
-                    emissiveTexture,
-                    materialAsset.getEmissiveTexCoord(),
+                materialAsset.getAlphaMode(),
+                materialAsset.getAlphaCutoff(),
+                materialAsset.isDoubleSided()
+        );
+    }
 
-                    materialAsset.getAlphaMode(),
-                    materialAsset.getAlphaCutoff(),
-                    materialAsset.isDoubleSided()
-            );
-        } catch (RuntimeException | Error e) {
-            closeTextures(emissiveTexture, occlusionTexture, normalTexture, metallicRoughnessTexture, baseColorTexture);
-
-            throw e;
-        }
+    private static GpuTexture getTexture(TextureAsset texture, TextureAsset defaultTexture, GpuResourceCache gpuResourceCache) {
+        TextureAsset resolvedTexture = texture != null ? texture : defaultTexture;
+        return gpuResourceCache.getOrCreate(resolvedTexture, GpuTexture.class, GpuTexture::fromTextureAsset);
     }
 
     public void bind(GpuShader shader) {
@@ -156,59 +138,7 @@ public final class GpuMaterial implements IGpuResource<MaterialAsset> {
         shader.setUniform(Uniforms.NORMAL_SCALE, normalScale);
     }
 
-    private static GpuTexture createTexture(TextureAsset textureAsset, int internalFormat) {
-        return textureAsset == null ? null : GpuTexture.fromTextureAsset(textureAsset, internalFormat);
-    }
-
-    private static GpuTexture createDefaultBaseColorTexture() {
-        ImageDecoder.DecodedImage decodedImage;
-
-        try {
-            decodedImage = ImageDecoder.decodeImage(ResourceLoader.readBytes("textures/defaultBaseColorTexture.png"));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to load default base color texture", e);
-        }
-
-        TextureAsset textureAsset = TextureAsset.builder().width(decodedImage.width()).height(decodedImage.height()).pixelData(decodedImage.pixelData()).build();
-        return createTexture(textureAsset, GL_SRGB8_ALPHA8);
-    }
-
-    private static GpuTexture createMetallicRoughnessTexture() {
-        ImageDecoder.DecodedImage decodedImage;
-
-        try {
-            decodedImage = ImageDecoder.decodeImage(ResourceLoader.readBytes("textures/defaultMetallicRoughnessTexture.png"));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to load default metallic roughness texture", e);
-        }
-
-        TextureAsset textureAsset = TextureAsset.builder().width(decodedImage.width()).height(decodedImage.height()).pixelData(decodedImage.pixelData()).build();
-        return createTexture(textureAsset, GL_RGBA8);
-    }
-
-    private static GpuTexture createNormalTexture() {
-        ImageDecoder.DecodedImage decodedImage;
-
-        try {
-            decodedImage = ImageDecoder.decodeImage(ResourceLoader.readBytes("textures/defaultNormalTexture.png"));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to load default normal texture", e);
-        }
-
-        TextureAsset textureAsset = TextureAsset.builder().width(decodedImage.width()).height(decodedImage.height()).pixelData(decodedImage.pixelData()).build();
-        return createTexture(textureAsset, GL_RGBA8);
-    }
-
-    private static void closeTextures(GpuTexture... textures) {
-        for (GpuTexture texture : textures) {
-            if (texture != null) {
-                texture.close();
-            }
-        }
-    }
-
     @Override
     public void close() {
-        closeTextures(emissiveTexture, occlusionTexture, normalTexture, metallicRoughnessTexture, baseColorTexture);
     }
 }

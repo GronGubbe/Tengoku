@@ -5,6 +5,7 @@ import net.grongubbe.tengoku.client.asset.assets.MaterialAsset;
 import net.grongubbe.tengoku.client.asset.assets.MeshAsset;
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
+import net.grongubbe.tengoku.client.enums.texture.ColorSpace;
 import net.grongubbe.tengoku.client.enums.texture.MagFilter;
 import net.grongubbe.tengoku.client.enums.texture.MinFilter;
 import net.grongubbe.tengoku.client.enums.texture.WrapMode;
@@ -305,7 +306,19 @@ final class GltfImporter {
                     JsonObject metallicRoughnessTexture = pbrMetallicRoughness.get("metallicRoughnessTexture").getAsJsonObject();
 
                     int index = metallicRoughnessTexture.get("index").getAsInt();
-                    materialBuilder.metallicRoughnessTexture(textures.get(index));
+                    TextureAsset texture = textures.get(index);
+                    materialBuilder.metallicRoughnessTexture(TextureAsset.builder()
+                            .name(texture.getName())
+                            .pixelData(texture.getPixelData())
+                            .width(texture.getWidth())
+                            .height(texture.getHeight())
+                            .magFilter(texture.getMagFilter())
+                            .minFilter(texture.getMinFilter())
+                            .horizontalWrap(texture.getHorizontalWrap())
+                            .verticalWrap(texture.getVerticalWrap())
+                            .colorSpace(ColorSpace.Linear)
+                            .build()
+                    );
 
                     if (metallicRoughnessTexture.has("texCoord")) {
                         materialBuilder.metallicRoughnessTexCoord(metallicRoughnessTexture.get("texCoord").getAsInt());
@@ -317,7 +330,18 @@ final class GltfImporter {
                 JsonObject normalTexture = material.get("normalTexture").getAsJsonObject();
 
                 int index = normalTexture.get("index").getAsInt();
-                materialBuilder.normalTexture(textures.get(index));
+                TextureAsset texture = textures.get(index);
+                materialBuilder.normalTexture(TextureAsset.builder()
+                        .name(texture.getName())
+                        .pixelData(texture.getPixelData())
+                        .width(texture.getWidth())
+                        .height(texture.getHeight())
+                        .magFilter(texture.getMagFilter())
+                        .minFilter(texture.getMinFilter())
+                        .horizontalWrap(texture.getHorizontalWrap())
+                        .verticalWrap(texture.getVerticalWrap())
+                        .colorSpace(ColorSpace.Linear)
+                        .build());
 
                 if (normalTexture.has("texCoord")) {
                     materialBuilder.normalTexCoord(normalTexture.get("texCoord").getAsInt());
@@ -332,7 +356,18 @@ final class GltfImporter {
                 JsonObject occlusionTexture = material.get("occlusionTexture").getAsJsonObject();
 
                 int index = occlusionTexture.get("index").getAsInt();
-                materialBuilder.occlusionTexture(textures.get(index));
+                TextureAsset texture = textures.get(index);
+                materialBuilder.occlusionTexture(TextureAsset.builder()
+                        .name(texture.getName())
+                        .pixelData(texture.getPixelData())
+                        .width(texture.getWidth())
+                        .height(texture.getHeight())
+                        .magFilter(texture.getMagFilter())
+                        .minFilter(texture.getMinFilter())
+                        .horizontalWrap(texture.getHorizontalWrap())
+                        .verticalWrap(texture.getVerticalWrap())
+                        .colorSpace(ColorSpace.Linear)
+                        .build());
 
                 if (occlusionTexture.has("texCoord")) {
                     materialBuilder.occlusionTexCoord(occlusionTexture.get("texCoord").getAsInt());

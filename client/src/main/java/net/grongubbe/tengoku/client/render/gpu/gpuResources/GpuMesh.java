@@ -2,6 +2,7 @@ package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.MeshAsset;
 import net.grongubbe.tengoku.client.enums.mesh.PrimitiveMode;
+import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
 import net.grongubbe.tengoku.client.render.gpu.mesh.ElementBufferObject;
 import net.grongubbe.tengoku.client.render.gpu.mesh.VertexArrayObject;
@@ -83,7 +84,7 @@ public final class GpuMesh implements IGpuResource<MeshAsset> {
         };
     }
 
-    public static GpuMesh fromMeshAsset(MeshAsset meshAsset) {
+    public static GpuMesh fromAsset(MeshAsset meshAsset) {
         return new GpuMesh(
                 meshAsset.getPositions(),
                 meshAsset.getNormals(),

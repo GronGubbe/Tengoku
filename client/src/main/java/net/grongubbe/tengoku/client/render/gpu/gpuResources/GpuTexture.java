@@ -1,16 +1,19 @@
 package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
+import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
+import java.util.Objects;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL12C.GL_CLAMP_TO_EDGE;
 import static org.lwjgl.opengl.GL13C.GL_TEXTURE0;
 import static org.lwjgl.opengl.GL13C.glActiveTexture;
 import static org.lwjgl.opengl.GL14C.GL_MIRRORED_REPEAT;
+import static org.lwjgl.opengl.GL21C.GL_SRGB8_ALPHA8;
 import static org.lwjgl.opengl.GL30C.glGenerateMipmap;
 
 public final class GpuTexture implements IGpuResource<TextureAsset> {
@@ -60,7 +63,9 @@ public final class GpuTexture implements IGpuResource<TextureAsset> {
         }
     }
 
-    public static GpuTexture fromTextureAsset(TextureAsset textureAsset, int internalFormat) {
+    public static GpuTexture fromTextureAsset(TextureAsset textureAsset) {
+        Objects.requireNonNull(textureAsset, "textureAsset");
+
         int magFilter = switch (textureAsset.getMagFilter()) {
             case NEAREST -> GL_NEAREST;
             case LINEAR -> GL_LINEAR;
@@ -85,6 +90,11 @@ public final class GpuTexture implements IGpuResource<TextureAsset> {
             case CLAMP_TO_EDGE -> GL_CLAMP_TO_EDGE;
             case MIRRORED_REPEAT -> GL_MIRRORED_REPEAT;
             case REPEAT -> GL_REPEAT;
+        };
+
+        int internalFormat = switch (textureAsset.getColorSpace()) {
+            case SRGB -> GL_SRGB8_ALPHA8;
+            case Linear -> GL_RGBA8;
         };
 
         return new GpuTexture(textureAsset.getPixelData(), textureAsset.getWidth(), textureAsset.getHeight(), magFilter, minFilter, wrapS, wrapT, internalFormat);

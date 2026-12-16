@@ -1,6 +1,7 @@
 package net.grongubbe.tengoku.client.asset.assets;
 
 import net.grongubbe.tengoku.client.asset.IAsset;
+import net.grongubbe.tengoku.client.enums.texture.ColorSpace;
 import net.grongubbe.tengoku.client.enums.texture.MagFilter;
 import net.grongubbe.tengoku.client.enums.texture.MinFilter;
 import net.grongubbe.tengoku.client.enums.texture.WrapMode;
@@ -21,6 +22,8 @@ public final class TextureAsset implements IAsset {
     private final WrapMode horizontalWrap;
     private final WrapMode verticalWrap;
 
+    private final ColorSpace colorSpace;
+
     private TextureAsset(Builder builder) {
         this.name = builder.name;
 
@@ -34,6 +37,8 @@ public final class TextureAsset implements IAsset {
 
         this.horizontalWrap = builder.horizontalWrap;
         this.verticalWrap = builder.verticalWrap;
+
+        this.colorSpace = builder.colorSpace;
     }
 
     public String getName() {
@@ -68,6 +73,10 @@ public final class TextureAsset implements IAsset {
         return verticalWrap;
     }
 
+    public ColorSpace getColorSpace() {
+        return colorSpace;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
@@ -85,6 +94,8 @@ public final class TextureAsset implements IAsset {
 
         private WrapMode horizontalWrap = WrapMode.REPEAT;
         private WrapMode verticalWrap = WrapMode.REPEAT;
+
+        private ColorSpace colorSpace = ColorSpace.SRGB;
 
         private Builder() {
         }
@@ -126,6 +137,11 @@ public final class TextureAsset implements IAsset {
 
         public Builder verticalWrap(WrapMode verticalWrap) {
             this.verticalWrap = Objects.requireNonNull(verticalWrap, "verticalWrap");
+            return this;
+        }
+
+        public Builder colorSpace(ColorSpace colorSpace) {
+            this.colorSpace = Objects.requireNonNull(colorSpace, "colorSpace");
             return this;
         }
 
