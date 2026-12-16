@@ -90,7 +90,16 @@ public final class GpuShader implements IGpuResource<ShaderAsset> {
     }
 
     private int getUniformLocation(String name) {
-        return uniforms.computeIfAbsent(name, _ -> glGetUniformLocation(programId, name));
+        Integer location = uniforms.get(name);
+
+        if (location != null) {
+            return location;
+        }
+
+        location = glGetUniformLocation(programId, name);
+        uniforms.put(name, location);
+
+        return location;
     }
 
     public void setUniform(String name, int value) {
