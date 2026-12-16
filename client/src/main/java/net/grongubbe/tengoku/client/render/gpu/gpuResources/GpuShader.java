@@ -85,7 +85,7 @@ public final class GpuShader implements IGpuResource<ShaderAsset> {
         return shaderId;
     }
 
-    public static GpuShader fromShaderAsset(ShaderAsset shaderAsset) {
+    public static GpuShader fromAsset(ShaderAsset shaderAsset) {
         return new GpuShader(shaderAsset.getVertexSrc(), shaderAsset.getFragmentSrc());
     }
 

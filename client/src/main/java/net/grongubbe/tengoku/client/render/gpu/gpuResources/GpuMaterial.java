@@ -120,7 +120,7 @@ public final class GpuMaterial implements IGpuResource<MaterialAsset> {
 
     private static GpuTexture getTexture(TextureAsset texture, TextureAsset defaultTexture, GpuResourceCache gpuResourceCache) {
         TextureAsset resolvedTexture = texture != null ? texture : defaultTexture;
-        return gpuResourceCache.getOrCreate(resolvedTexture, GpuTexture.class, GpuTexture::fromTextureAsset);
+        return gpuResourceCache.getOrCreate(resolvedTexture, GpuTexture.class, GpuTexture::fromAsset);
     }
 
     public void bind(GpuShader shader) {

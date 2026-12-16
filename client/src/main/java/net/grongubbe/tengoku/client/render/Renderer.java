@@ -28,7 +28,7 @@ public final class Renderer implements AutoCloseable {
         glEnable(GL_FRAMEBUFFER_SRGB);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
-        shader = gpuResourceCache.getOrCreate(shaderAsset, GpuShader.class, GpuShader::fromShaderAsset);
+        shader = gpuResourceCache.getOrCreate(shaderAsset, GpuShader.class, GpuShader::fromAsset);
     }
 
     public void render(RenderFrame renderFrame) {

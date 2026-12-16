@@ -1,7 +1,6 @@
 package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
-import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
 import org.lwjgl.system.MemoryUtil;
 
@@ -63,7 +62,7 @@ public final class GpuTexture implements IGpuResource<TextureAsset> {
         }
     }
 
-    public static GpuTexture fromTextureAsset(TextureAsset textureAsset) {
+    public static GpuTexture fromAsset(TextureAsset textureAsset) {
         Objects.requireNonNull(textureAsset, "textureAsset");
 
         int magFilter = switch (textureAsset.getMagFilter()) {
