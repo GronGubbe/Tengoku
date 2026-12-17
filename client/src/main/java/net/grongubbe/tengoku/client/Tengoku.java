@@ -62,6 +62,9 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
     private boolean initialized = false;
 
+    private static final boolean ORBIT_LIGHT = true; // false = static light, for judging bias
+    private float lightOrbitAngle = 0.0f;
+
     public Tengoku() {
         Path appDirectory = AppPaths.getAppDirectory();
 
@@ -126,19 +129,29 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         systems.add(new FreeFlyControllerSystem(world, input));
 
-        Entity cameraEntity = createCamera();
-        Entity lightEntity = createLight(new Vector3f(0.0f, 0.0f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
+        createCamera();
+        createLight(new Vector3f(0.0f, 1.6f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
+        createObject(new Vector3f(0.0f, 0.0f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
 
-        createObject(new Vector3f(0.0f, -0.25f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
+        createObject(new Vector3f(0.0f, -0.05f, 0.0f), new Vector3f(6.0f, 0.1f, 6.0f), "models/cube.glb");
+        createObject(new Vector3f(0.0f, 1.5f, -3.05f), new Vector3f(6.2f, 3.0f, 0.1f), "models/cube.glb");
+        createObject(new Vector3f(-3.05f, 1.5f, 0.0f), new Vector3f(0.1f, 3.0f, 6.0f), "models/cube.glb");
 
-        entityHierarchy.setParent(lightEntity, cameraEntity);
+        createObject(new Vector3f(-1.2f, 0.25f, -0.8f), new Vector3f(0.5f), "models/cube.glb");
+        createObject(new Vector3f(0.9f, 1.0f, -0.6f), new Vector3f(0.3f), "models/cube.glb");
+
+        createObject(new Vector3f(1.5f, 0.3f, 0.5f), new Vector3f(0.02f, 0.6f, 0.6f), "models/cube.glb");
+
+        for (int i = 0; i < 5; i++) {
+            createObject(new Vector3f(-2.0f + i, 0.075f, -2.2f), new Vector3f(0.15f), "models/cube.glb");
+        }
     }
 
     private Entity createCamera() {
         Entity entity = world.createEntity();
 
         TransformComponent transform = new TransformComponent(entity, transformService);
-        transform.setPosition(0.0f, 0.25f, 1.0f);
+        transform.setPosition(0.0f, 1.0f, 2.8f);
 
         CameraComponent camera = new CameraComponent();
 
@@ -246,6 +259,16 @@ public final class Tengoku implements Runnable, AutoCloseable {
         world.getComponent(world.getEntity(2), TransformComponent.class).rotate(
                 new Quaternionf().rotationY((float) (1.0f * time.getFixedDeltaTime()))
         );
+
+        if (ORBIT_LIGHT) {
+            lightOrbitAngle += 0.5f * (float) time.getFixedDeltaTime();
+
+            world.getComponent(world.getEntity(1), TransformComponent.class).setPosition(
+                    1.2f * (float) Math.cos(lightOrbitAngle),
+                    1.6f,
+                    1.2f * (float) Math.sin(lightOrbitAngle)
+            );
+        }
 
         if (input.isKeyPressed(KeyCode.ESCAPE)) {
             window.requestClose();
