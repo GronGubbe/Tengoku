@@ -62,7 +62,7 @@ public final class RenderExtractor {
         Matrix4f projectionMatrix = new Matrix4f().perspective(cameraComponent.fieldOfView(), aspectRatio, cameraComponent.nearPlane(), cameraComponent.farPlane());
 
         cameraWorldMatrix.getTranslation(interpolatedPosition);
-        CameraData cameraData = new CameraData(viewMatrix, projectionMatrix, new Vector3f(interpolatedPosition));
+        CameraData cameraData = new CameraData(viewMatrix, projectionMatrix, new Vector3f(interpolatedPosition), cameraComponent.farPlane());
 
         for (Entity entity : models) {
             ModelComponent model = world.getComponent(entity, ModelComponent.class);

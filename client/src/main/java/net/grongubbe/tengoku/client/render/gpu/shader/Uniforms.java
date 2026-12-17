@@ -1,9 +1,9 @@
 package net.grongubbe.tengoku.client.render.gpu.shader;
 
 public final class Uniforms {
-    public static final String MODEL = "uModel";
-    public static final String VIEW = "uView";
-    public static final String PROJECTION = "uProjection";
+    public static final String MODEL_MATRIX = "uModelMatrix";
+    public static final String VIEW_MATRIX = "uViewMatrix";
+    public static final String PROJECTION_MATRIX = "uProjectionMatrix";
     public static final String CAMERA_POSITION = "uCameraPosition";
     public static final String NORMAL_MATRIX = "uNormalMatrix";
 
@@ -21,6 +21,11 @@ public final class Uniforms {
 
     public static final String NORMAL_TEXTURE = "uNormalTexture";
     public static final String NORMAL_SCALE = "uNormalScale";
+
+    public static final String LIGHT_POSITION = "uLightPosition";
+    public static final String FAR_PLANE = "uFarPlane";
+    public static final String LIGHT_MATRIX = "uLightMatrix";
+    public static final String SHADOW_MAP = "uShadowMap";
 
     private Uniforms() {
     }

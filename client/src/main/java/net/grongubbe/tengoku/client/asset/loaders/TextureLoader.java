@@ -8,7 +8,7 @@ import net.grongubbe.tengoku.common.io.ResourceLoader;
 import java.io.IOException;
 import java.util.Objects;
 
-public class TextureLoader {
+public final class TextureLoader {
     public static TextureAsset load(String path, ColorSpace colorSpace) {
         Objects.requireNonNull(path, "path");
         Objects.requireNonNull(colorSpace, "colorSpace");

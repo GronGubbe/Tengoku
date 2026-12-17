@@ -6,7 +6,7 @@ import net.grongubbe.tengoku.common.io.ResourceLoader;
 import java.io.IOException;
 import java.util.Objects;
 
-public class ShaderLoader {
+public final class ShaderLoader {
     public static ShaderAsset load(String path) throws IOException {
         Objects.requireNonNull(path, "path");
 

@@ -10,16 +10,16 @@ out vec2 vTexCoord;
 out vec3 vWorldPosition;
 out vec4 vTangent;
 
-uniform mat4 uModel;
-uniform mat4 uView;
-uniform mat4 uProjection;
+uniform mat4 uModelMatrix;
+uniform mat4 uViewMatrix;
+uniform mat4 uProjectionMatrix;
 uniform mat3 uNormalMatrix;
 
 void main() {
     vNormal = uNormalMatrix * aNormal;
     vTexCoord = aTexCoord;
-    vWorldPosition = (uModel * vec4(aPosition, 1.0)).xyz;
-    vTangent = vec4(mat3(uModel) * aTangent.xyz, aTangent.w);
+    vWorldPosition = (uModelMatrix * vec4(aPosition, 1.0)).xyz;
+    vTangent = vec4(mat3(uModelMatrix) * aTangent.xyz, aTangent.w);
 
-    gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);
+    gl_Position = uProjectionMatrix * uViewMatrix * uModelMatrix * vec4(aPosition, 1.0);
 }

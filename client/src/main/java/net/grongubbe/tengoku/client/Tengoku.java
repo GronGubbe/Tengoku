@@ -79,16 +79,24 @@ public final class Tengoku implements Runnable, AutoCloseable {
         window = new Window("Tengoku", clientConfig.getWindowWidth(), clientConfig.getWindowHeight(), Options.VSYNC.getValue());
         assetCache = new AssetCache();
         gpuResourceCache = new GpuResourceCache();
-        ShaderAsset shaderAsset;
+
+        ShaderAsset mainShader;
+        ShaderAsset depthShader;
         TextureDefaults textureDefaults;
 
         try {
-            shaderAsset = assetCache.load("shaders/default", ShaderAsset.class, ShaderLoader::load);
+            mainShader = assetCache.load("shaders/main", ShaderAsset.class, ShaderLoader::load);
         } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load default shader", e);
+            throw new UncheckedIOException("Failed to load main shader", e);
         }
 
-        renderer = new Renderer(shaderAsset, gpuResourceCache);
+        try {
+            depthShader = assetCache.load("shaders/depth", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load depth shader", e);
+        }
+
+        renderer = new Renderer(mainShader, depthShader, gpuResourceCache);
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());

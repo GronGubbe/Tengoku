@@ -33,6 +33,25 @@ uniform sampler2D uMetallicRoughnessTexture;
 uniform sampler2D uNormalTexture;
 uniform float uNormalScale;
 
+uniform samplerCube uShadowMap;
+uniform float uFarPlane;
+
+float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
+    vec3 lightToFragment = vWorldPosition - lightPosition;
+    float current = length(lightToFragment);
+
+    if (current >= uFarPlane) {
+        return 1.0;
+    }
+
+    float closest = texture(uShadowMap, lightToFragment).r * uFarPlane;
+
+    vec3 toLight = -lightToFragment / max(current, 0.001);
+    float bias = max(0.15 * (1.0 - dot(surfaceNormal, toLight)), 0.02);
+
+    return current - bias > closest ? 0.0 : 1.0;
+}
+
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {
     float factor = pow(1.0 - clamp(cosTheta, 0.0, 1.0), 5.0);
 
@@ -127,7 +146,9 @@ void main() {
 
         vec3 directLighting = (diffuseBRDF + specularBRDF) * radiance * NdotL;
 
-        totalLighting += directLighting;
+        float shadow = i == 0 ? shadowFactor(light.position, N) : 1.0;
+
+        totalLighting += directLighting * shadow;
     }
 
     vec3 ambientLighting = baseColor.rgb * uAmbientIntensity;
