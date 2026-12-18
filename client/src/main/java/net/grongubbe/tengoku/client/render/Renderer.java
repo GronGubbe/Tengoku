@@ -1,6 +1,7 @@
 package net.grongubbe.tengoku.client.render;
 
 import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
+import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMaterial;
 import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMesh;
@@ -50,7 +51,7 @@ public final class Renderer implements AutoCloseable {
     }
 
     private void renderShadowPass(RenderFrame renderFrame) {
-        if (renderFrame.pointLightData().isEmpty()) {
+        if (!Options.SHADOWS_ENABLED.getValue() || renderFrame.pointLightData().isEmpty()) {
             return;
         }
 
@@ -94,7 +95,11 @@ public final class Renderer implements AutoCloseable {
 
         mainShader.setUniform(Uniforms.SHADOW_MAP, shadowTextureUnit);
         mainShader.setUniform(Uniforms.FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
-        mainShader.setUniform(Uniforms.SHADOW_MAP_SIZE, (float) shadowMap.getSize());
+        mainShader.setUniform(Uniforms.SHADOWS_ENABLED, Options.SHADOWS_ENABLED.getValue() ? 1 : 0);
+        mainShader.setUniform(Uniforms.SHADOW_MAP_SIZE, shadowMap.getSize());
+        mainShader.setUniform(Uniforms.SHADOW_FILTER_RADIUS, Options.SHADOW_FILTER_RADIUS.getValue());
+        mainShader.setUniform(Uniforms.SHADOW_SOFTNESS, Options.SHADOW_SOFTNESS.getValue());
+        mainShader.setUniform(Uniforms.SHADOW_ROTATE_SAMPLES, Options.SHADOW_ROTATE_SAMPLES.getValue() ? 1 : 0);
 
         mainShader.setUniform(Uniforms.VIEW_MATRIX, renderFrame.cameraData().viewMatrix());
         mainShader.setUniform(Uniforms.PROJECTION_MATRIX, renderFrame.cameraData().projectionMatrix());

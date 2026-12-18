@@ -26,7 +26,13 @@ public final class Uniforms {
     public static final String FAR_PLANE = "uFarPlane";
     public static final String LIGHT_MATRIX = "uLightMatrix";
     public static final String SHADOW_MAP = "uShadowMap";
+
+    public static final String SHADOWS_ENABLED = "uShadowsEnabled";
     public static final String SHADOW_MAP_SIZE = "uShadowMapSize";
+    public static final String SHADOW_FILTER_RADIUS = "uShadowFilterRadius";
+    public static final String SHADOW_SOFTNESS = "uShadowSoftness";
+    public static final String SHADOW_ROTATE_SAMPLES = "uShadowRotateSamples";
+
 
     private Uniforms() {
     }

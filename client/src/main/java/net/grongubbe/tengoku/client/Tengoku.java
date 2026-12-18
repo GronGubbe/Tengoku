@@ -99,7 +99,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
             throw new UncheckedIOException("Failed to load depth shader", e);
         }
 
-        renderer = new Renderer(mainShader, depthShader, gpuResourceCache, Options.SHADOW_MAP_RESOLUTION.getValue());
+        renderer = new Renderer(mainShader, depthShader, gpuResourceCache, Options.SHADOW_MAP_SIZE.getValue());
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
@@ -233,6 +233,8 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
             input.endFrame();
             time.endFrame();
+
+            window.setTitle("Tengoku (" + time.getFps() + " fps)");
         }
     }
 
@@ -295,6 +297,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         initialized = false;
 
+        optionsManager.write();
         renderer.close();
         gpuResourceCache.close();
         glfwInput.close();

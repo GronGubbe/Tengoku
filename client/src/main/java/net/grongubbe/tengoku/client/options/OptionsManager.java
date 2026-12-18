@@ -65,7 +65,12 @@ public final class OptionsManager {
             if (element != null && !element.isJsonNull()) {
                 Option<Object> typedOption = (Option<Object>) option;
 
-                typedOption.setValue(gson.fromJson(element, typedOption.getDefaultValue().getClass()));
+                try {
+                    typedOption.setValue(gson.fromJson(element, typedOption.getDefaultValue().getClass()));
+                } catch (JsonParseException | IllegalArgumentException e) {
+                    LOGGER.warn("Invalid value used for option '{}', using default", key, e);
+                    typedOption.setValue(typedOption.getDefaultValue());
+                }
             }
         }
     }

@@ -2,7 +2,6 @@
 
 #define PI 3.14159265359
 #define MAX_POINT_LIGHTS 16
-#define SHADOW_SAMPLES 20
 
 in vec3 vNormal;
 in vec2 vTexCoord;
@@ -36,9 +35,19 @@ uniform float uNormalScale;
 
 uniform samplerCubeShadow uShadowMap;
 uniform float uFarPlane;
-uniform float uShadowMapSize;
+
+uniform bool uShadowsEnabled;
+
+uniform int uShadowMapSize;
+uniform int uShadowFilterRadius;
+uniform float uShadowSoftness;
+uniform bool uShadowRotateSamples;
 
 float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
+    if (!uShadowsEnabled) {
+        return 1.0;
+    }
+
     vec3 lightToFragment = vWorldPosition - lightPosition;
     float current = length(lightToFragment);
 
@@ -63,7 +72,7 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
     vec3 up = cross(forward, right);
 
     float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-    float angle = noise * 2.0 * PI;
+    float angle = uShadowRotateSamples ? noise * 2.0 * PI : 0.0;
     float s = sin(angle);
     float c = cos(angle);
 
@@ -71,18 +80,19 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
     vec3 rotatedUp = up * c - right * s;
 
     float depth = (current - bias) / uFarPlane;
-    float spacing = texel * 2.0;
+    float spacing = texel * uShadowSoftness;
 
     float lit = 0.0;
 
-    for (int x = -2; x <= 2; x++) {
-        for (int y = -2; y <= 2; y++) {
+    for (int x = -uShadowFilterRadius; x <= uShadowFilterRadius; x++) {
+        for (int y = -uShadowFilterRadius; y <= uShadowFilterRadius; y++) {
             vec3 offset = (rotatedRight * float(x) + rotatedUp * float(y)) * spacing;
             lit += texture(uShadowMap, vec4(lookupDirection + offset, depth));
         }
     }
 
-    return lit / 25.0;
+    float side = float(2 * uShadowFilterRadius + 1);
+    return lit / (side * side);
 }
 
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {

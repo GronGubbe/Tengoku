@@ -84,6 +84,10 @@ public final class Window implements AutoCloseable {
         GLFW.glfwSetFramebufferSizeCallback(handle, callback);
     }
 
+    public void setTitle(String title) {
+        GLFW.glfwSetWindowTitle(handle, title);
+    }
+
     @Override
     public void close() {
         if (closed) {
