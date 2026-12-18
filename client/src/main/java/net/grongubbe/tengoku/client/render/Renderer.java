@@ -18,6 +18,7 @@ import java.util.List;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER_SRGB;
+import static org.lwjgl.opengl.GL32C.GL_TEXTURE_CUBE_MAP_SEAMLESS;
 
 public final class Renderer implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(Renderer.class);
@@ -30,13 +31,14 @@ public final class Renderer implements AutoCloseable {
     private int width;
     private int height;
 
-    public Renderer(ShaderAsset mainShader, ShaderAsset depthShader, GpuResourceCache gpuResourceCache) {
+    public Renderer(ShaderAsset mainShader, ShaderAsset depthShader, GpuResourceCache gpuResourceCache, int shadowMapSize) {
         GL.createCapabilities();
         glEnable(GL_DEPTH_TEST);
         glEnable(GL_FRAMEBUFFER_SRGB);
+        glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
-        shadowMap = new ShadowMap(1024);
+        shadowMap = new ShadowMap(shadowMapSize);
 
         this.depthShader = gpuResourceCache.getOrCreate(depthShader, GpuShader.class, GpuShader::fromAsset);
         this.mainShader = gpuResourceCache.getOrCreate(mainShader, GpuShader.class, GpuShader::fromAsset);
@@ -92,6 +94,7 @@ public final class Renderer implements AutoCloseable {
 
         mainShader.setUniform(Uniforms.SHADOW_MAP, shadowTextureUnit);
         mainShader.setUniform(Uniforms.FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
+        mainShader.setUniform(Uniforms.SHADOW_MAP_SIZE, (float) shadowMap.getSize());
 
         mainShader.setUniform(Uniforms.VIEW_MATRIX, renderFrame.cameraData().viewMatrix());
         mainShader.setUniform(Uniforms.PROJECTION_MATRIX, renderFrame.cameraData().projectionMatrix());

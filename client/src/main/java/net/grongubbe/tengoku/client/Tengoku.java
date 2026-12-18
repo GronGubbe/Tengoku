@@ -62,7 +62,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
     private boolean initialized = false;
 
-    private static final boolean ORBIT_LIGHT = true; // false = static light, for judging bias
+    private static final boolean ORBIT_LIGHT = true;
     private float lightOrbitAngle = 0.0f;
 
     public Tengoku() {
@@ -99,7 +99,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
             throw new UncheckedIOException("Failed to load depth shader", e);
         }
 
-        renderer = new Renderer(mainShader, depthShader, gpuResourceCache);
+        renderer = new Renderer(mainShader, depthShader, gpuResourceCache, Options.SHADOW_MAP_RESOLUTION.getValue());
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
@@ -131,7 +131,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         createCamera();
         createLight(new Vector3f(0.0f, 1.6f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
-        createObject(new Vector3f(0.0f, 0.0f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
+        createObject(new Vector3f(0.0f, 0.049f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
 
         createObject(new Vector3f(0.0f, -0.05f, 0.0f), new Vector3f(6.0f, 0.1f, 6.0f), "models/cube.glb");
         createObject(new Vector3f(0.0f, 1.5f, -3.05f), new Vector3f(6.2f, 3.0f, 0.1f), "models/cube.glb");

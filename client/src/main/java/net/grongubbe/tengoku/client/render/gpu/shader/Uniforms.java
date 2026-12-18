@@ -26,6 +26,7 @@ public final class Uniforms {
     public static final String FAR_PLANE = "uFarPlane";
     public static final String LIGHT_MATRIX = "uLightMatrix";
     public static final String SHADOW_MAP = "uShadowMap";
+    public static final String SHADOW_MAP_SIZE = "uShadowMapSize";
 
     private Uniforms() {
     }

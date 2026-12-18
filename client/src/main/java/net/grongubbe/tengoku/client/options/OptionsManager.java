@@ -41,7 +41,6 @@ public final class OptionsManager {
             throw new RuntimeException("Failed to read options", e);
         }
 
-
         JsonObject jsonObject;
 
         try {

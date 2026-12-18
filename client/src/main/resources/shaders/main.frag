@@ -2,6 +2,7 @@
 
 #define PI 3.14159265359
 #define MAX_POINT_LIGHTS 16
+#define SHADOW_SAMPLES 20
 
 in vec3 vNormal;
 in vec2 vTexCoord;
@@ -33,8 +34,9 @@ uniform sampler2D uMetallicRoughnessTexture;
 uniform sampler2D uNormalTexture;
 uniform float uNormalScale;
 
-uniform samplerCube uShadowMap;
+uniform samplerCubeShadow uShadowMap;
 uniform float uFarPlane;
+uniform float uShadowMapSize;
 
 float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
     vec3 lightToFragment = vWorldPosition - lightPosition;
@@ -44,12 +46,43 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
         return 1.0;
     }
 
-    float closest = texture(uShadowMap, lightToFragment).r * uFarPlane;
-
     vec3 toLight = -lightToFragment / max(current, 0.001);
-    float bias = max(0.15 * (1.0 - dot(surfaceNormal, toLight)), 0.02);
 
-    return current - bias > closest ? 0.0 : 1.0;
+    float texel = 2.0 * current / uShadowMapSize;
+    float slope = 1.0 - dot(surfaceNormal, toLight);
+
+    float bias = texel * (1.0 + 3.0 * slope);
+
+    vec3 offsetPosition = vWorldPosition + surfaceNormal * (texel * 1.5);
+    vec3 lookupDirection = offsetPosition - lightPosition;
+
+    vec3 forward = normalize(lookupDirection);
+    vec3 helper = abs(forward.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+
+    vec3 right = normalize(cross(helper, forward));
+    vec3 up = cross(forward, right);
+
+    float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float angle = noise * 2.0 * PI;
+    float s = sin(angle);
+    float c = cos(angle);
+
+    vec3 rotatedRight = right * c + up * s;
+    vec3 rotatedUp = up * c - right * s;
+
+    float depth = (current - bias) / uFarPlane;
+    float spacing = texel * 2.0;
+
+    float lit = 0.0;
+
+    for (int x = -2; x <= 2; x++) {
+        for (int y = -2; y <= 2; y++) {
+            vec3 offset = (rotatedRight * float(x) + rotatedUp * float(y)) * spacing;
+            lit += texture(uShadowMap, vec4(lookupDirection + offset, depth));
+        }
+    }
+
+    return lit / 25.0;
 }
 
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {
