@@ -8,6 +8,7 @@ import java.util.Map;
 public final class Options {
     public static final Option<Boolean> FULLSCREEN = new Option<>("fullscreen", false);
     public static final Option<Boolean> VSYNC = new Option<>("vsync", true);
+
     public static final Option<Boolean> SHADOWS_ENABLED = new Option<>("shadowsEnabled", true);
     public static final Option<Integer> SHADOW_MAP_SIZE = new Option<>("shadowMapSize", 1024, List.of(512, 1024, 2048, 4096));
     public static final Option<Integer> SHADOW_FILTER_RADIUS = new Option<>("shadowFilterRadius", 2, new Option.Range(0, 4));
@@ -21,6 +22,7 @@ public final class Options {
 
         options.put(FULLSCREEN.getName(), FULLSCREEN);
         options.put(VSYNC.getName(), VSYNC);
+
         options.put(SHADOWS_ENABLED.getName(), SHADOWS_ENABLED);
         options.put(SHADOW_MAP_SIZE.getName(), SHADOW_MAP_SIZE);
         options.put(SHADOW_FILTER_RADIUS.getName(), SHADOW_FILTER_RADIUS);

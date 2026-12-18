@@ -20,7 +20,6 @@ struct PointLight {
 
 uniform PointLight uPointLights[MAX_POINT_LIGHTS];
 uniform int uPointLightCount;
-
 uniform float uAmbientIntensity;
 
 uniform vec4 uBaseColorFactor;
@@ -35,7 +34,6 @@ uniform float uNormalScale;
 
 uniform samplerCubeShadow uShadowMap;
 uniform float uFarPlane;
-
 uniform bool uShadowsEnabled;
 
 uniform int uShadowMapSize;

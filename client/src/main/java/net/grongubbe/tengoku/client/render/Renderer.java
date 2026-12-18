@@ -89,18 +89,6 @@ public final class Renderer implements AutoCloseable {
 
         mainShader.bind();
 
-        int shadowTextureUnit = RenderConstants.SHADOW_MAP_TEXTURE_UNIT;
-
-        shadowMap.bindTexture(shadowTextureUnit);
-
-        mainShader.setUniform(Uniforms.SHADOW_MAP, shadowTextureUnit);
-        mainShader.setUniform(Uniforms.FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
-        mainShader.setUniform(Uniforms.SHADOWS_ENABLED, Options.SHADOWS_ENABLED.getValue() ? 1 : 0);
-        mainShader.setUniform(Uniforms.SHADOW_MAP_SIZE, shadowMap.getSize());
-        mainShader.setUniform(Uniforms.SHADOW_FILTER_RADIUS, Options.SHADOW_FILTER_RADIUS.getValue());
-        mainShader.setUniform(Uniforms.SHADOW_SOFTNESS, Options.SHADOW_SOFTNESS.getValue());
-        mainShader.setUniform(Uniforms.SHADOW_ROTATE_SAMPLES, Options.SHADOW_ROTATE_SAMPLES.getValue() ? 1 : 0);
-
         mainShader.setUniform(Uniforms.VIEW_MATRIX, renderFrame.cameraData().viewMatrix());
         mainShader.setUniform(Uniforms.PROJECTION_MATRIX, renderFrame.cameraData().projectionMatrix());
         mainShader.setUniform(Uniforms.CAMERA_POSITION, renderFrame.cameraData().position());
@@ -124,6 +112,18 @@ public final class Renderer implements AutoCloseable {
         }
 
         mainShader.setUniform(Uniforms.AMBIENT_INTENSITY, 0.015f);
+
+        int shadowTextureUnit = RenderConstants.SHADOW_MAP_TEXTURE_UNIT;
+
+        shadowMap.bindTexture(shadowTextureUnit);
+
+        mainShader.setUniform(Uniforms.SHADOW_MAP, shadowTextureUnit);
+        mainShader.setUniform(Uniforms.FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
+        mainShader.setUniform(Uniforms.SHADOWS_ENABLED, Options.SHADOWS_ENABLED.getValue() ? 1 : 0);
+        mainShader.setUniform(Uniforms.SHADOW_MAP_SIZE, shadowMap.getSize());
+        mainShader.setUniform(Uniforms.SHADOW_FILTER_RADIUS, Options.SHADOW_FILTER_RADIUS.getValue());
+        mainShader.setUniform(Uniforms.SHADOW_SOFTNESS, Options.SHADOW_SOFTNESS.getValue());
+        mainShader.setUniform(Uniforms.SHADOW_ROTATE_SAMPLES, Options.SHADOW_ROTATE_SAMPLES.getValue() ? 1 : 0);
 
         for (RenderInstance renderInstance : renderFrame.renderInstances()) {
             GpuMesh gpuMesh = renderInstance.gpuMesh();

@@ -4,35 +4,32 @@ public final class Uniforms {
     public static final String MODEL_MATRIX = "uModelMatrix";
     public static final String VIEW_MATRIX = "uViewMatrix";
     public static final String PROJECTION_MATRIX = "uProjectionMatrix";
-    public static final String CAMERA_POSITION = "uCameraPosition";
     public static final String NORMAL_MATRIX = "uNormalMatrix";
+
+    public static final String CAMERA_POSITION = "uCameraPosition";
 
     public static final String POINT_LIGHTS = "uPointLights";
     public static final String POINT_LIGHT_COUNT = "uPointLightCount";
-
     public static final String AMBIENT_INTENSITY = "uAmbientIntensity";
 
     public static final String BASE_COLOR_FACTOR = "uBaseColorFactor";
     public static final String BASE_COLOR_TEXTURE = "uBaseColorTexture";
-
     public static final String METALLIC_FACTOR = "uMetallicFactor";
     public static final String ROUGHNESS_FACTOR = "uRoughnessFactor";
     public static final String METALLIC_ROUGHNESS_TEXTURE = "uMetallicRoughnessTexture";
-
     public static final String NORMAL_TEXTURE = "uNormalTexture";
     public static final String NORMAL_SCALE = "uNormalScale";
 
-    public static final String LIGHT_POSITION = "uLightPosition";
-    public static final String FAR_PLANE = "uFarPlane";
-    public static final String LIGHT_MATRIX = "uLightMatrix";
     public static final String SHADOW_MAP = "uShadowMap";
-
+    public static final String FAR_PLANE = "uFarPlane";
     public static final String SHADOWS_ENABLED = "uShadowsEnabled";
     public static final String SHADOW_MAP_SIZE = "uShadowMapSize";
     public static final String SHADOW_FILTER_RADIUS = "uShadowFilterRadius";
     public static final String SHADOW_SOFTNESS = "uShadowSoftness";
     public static final String SHADOW_ROTATE_SAMPLES = "uShadowRotateSamples";
 
+    public static final String LIGHT_POSITION = "uLightPosition";
+    public static final String LIGHT_MATRIX = "uLightMatrix";
 
     private Uniforms() {
     }
