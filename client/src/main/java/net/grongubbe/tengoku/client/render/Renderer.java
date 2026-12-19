@@ -18,7 +18,7 @@ import org.lwjgl.opengl.GL;
 import java.util.List;
 
 import static org.lwjgl.opengl.GL11C.*;
-import static org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER_SRGB;
+import static org.lwjgl.opengl.GL30C.*;
 import static org.lwjgl.opengl.GL32C.GL_TEXTURE_CUBE_MAP_SEAMLESS;
 
 public final class Renderer implements AutoCloseable {
@@ -60,7 +60,7 @@ public final class Renderer implements AutoCloseable {
         depthShader.bind();
 
         depthShader.setUniform(Uniforms.LIGHT_POSITION, lightPos);
-        depthShader.setUniform(Uniforms.FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
+        depthShader.setUniform(Uniforms.SHADOW_FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
 
         shadowMap.beginPass();
 
@@ -118,12 +118,13 @@ public final class Renderer implements AutoCloseable {
         shadowMap.bindTexture(shadowTextureUnit);
 
         mainShader.setUniform(Uniforms.SHADOW_MAP, shadowTextureUnit);
-        mainShader.setUniform(Uniforms.FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
+
+        mainShader.setUniform(Uniforms.SHADOW_FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
+
         mainShader.setUniform(Uniforms.SHADOWS_ENABLED, Options.SHADOWS_ENABLED.getValue() ? 1 : 0);
         mainShader.setUniform(Uniforms.SHADOW_MAP_SIZE, shadowMap.getSize());
         mainShader.setUniform(Uniforms.SHADOW_FILTER_RADIUS, Options.SHADOW_FILTER_RADIUS.getValue());
         mainShader.setUniform(Uniforms.SHADOW_SOFTNESS, Options.SHADOW_SOFTNESS.getValue());
-        mainShader.setUniform(Uniforms.SHADOW_ROTATE_SAMPLES, Options.SHADOW_ROTATE_SAMPLES.getValue() ? 1 : 0);
 
         for (RenderInstance renderInstance : renderFrame.renderInstances()) {
             GpuMesh gpuMesh = renderInstance.gpuMesh();

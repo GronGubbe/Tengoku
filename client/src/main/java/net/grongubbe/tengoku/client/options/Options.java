@@ -13,7 +13,6 @@ public final class Options {
     public static final Option<Integer> SHADOW_MAP_SIZE = new Option<>("shadowMapSize", 1024, List.of(512, 1024, 2048, 4096));
     public static final Option<Integer> SHADOW_FILTER_RADIUS = new Option<>("shadowFilterRadius", 2, new Option.Range(0, 4));
     public static final Option<Float> SHADOW_SOFTNESS = new Option<>("shadowSoftness", 1.0f, new Option.Range(0.0, 3.0));
-    public static final Option<Boolean> SHADOW_ROTATE_SAMPLES = new Option<>("shadowRotateSamples", true);
 
     public static final Map<String, Option<?>> OPTIONS;
 
@@ -27,7 +26,6 @@ public final class Options {
         options.put(SHADOW_MAP_SIZE.getName(), SHADOW_MAP_SIZE);
         options.put(SHADOW_FILTER_RADIUS.getName(), SHADOW_FILTER_RADIUS);
         options.put(SHADOW_SOFTNESS.getName(), SHADOW_SOFTNESS);
-        options.put(SHADOW_ROTATE_SAMPLES.getName(), SHADOW_ROTATE_SAMPLES);
 
         OPTIONS = Collections.unmodifiableMap(options);
     }
