@@ -2,7 +2,6 @@
 
 #define PI 3.14159265359
 #define MAX_POINT_LIGHTS 16
-#define SHADOW_SAMPLE_COUNT 32
 #define VOGEL_GOLDEN_ANGLE 2.39996323
 
 in vec3 vNormal;
@@ -42,6 +41,7 @@ uniform bool uShadowsEnabled;
 uniform int uShadowMapSize;
 uniform int uShadowFilterRadius;
 uniform float uShadowSoftness;
+uniform int uShadowSampleCount;
 
 float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
     if (!uShadowsEnabled) {
@@ -72,15 +72,13 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
     vec3 up = cross(forward, right);
 
     float depth = (current - bias) / uShadowFarPlane;
-    float filterRadius = texel * float(max(uShadowFilterRadius, 0)) * max(uShadowSoftness, 0.0);
+    float filterRadius = texel * max(uShadowFilterRadius, 0) * max(uShadowSoftness, 0.0);
 
     float lit = 0.0;
 
-    for (int i = 0; i < SHADOW_SAMPLE_COUNT; i++) {
-        float index = float(i);
-
-        float radius = sqrt((index + 0.5) / float(SHADOW_SAMPLE_COUNT));
-        float theta = index * VOGEL_GOLDEN_ANGLE;
+    for (int i = 0; i < uShadowSampleCount; i++) {
+        float radius = sqrt((i + 0.5) / uShadowSampleCount);
+        float theta = i * VOGEL_GOLDEN_ANGLE;
 
         vec2 samplePosition = radius * vec2(cos(theta), sin(theta));
         vec3 offset = (right * samplePosition.x + up * samplePosition.y) * filterRadius;
@@ -88,7 +86,7 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
         lit += texture(uShadowMap, vec4(lookupDirection + offset, depth));
     }
 
-    return lit / float(SHADOW_SAMPLE_COUNT);
+    return lit / uShadowSampleCount;
 }
 
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {

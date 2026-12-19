@@ -28,6 +28,7 @@ public final class Uniforms {
     public static final String SHADOW_MAP_SIZE = "uShadowMapSize";
     public static final String SHADOW_FILTER_RADIUS = "uShadowFilterRadius";
     public static final String SHADOW_SOFTNESS = "uShadowSoftness";
+    public static final String SHADOW_SAMPLE_COUNT = "uShadowSampleCount";
 
     public static final String LIGHT_POSITION = "uLightPosition";
     public static final String LIGHT_MATRIX = "uLightMatrix";

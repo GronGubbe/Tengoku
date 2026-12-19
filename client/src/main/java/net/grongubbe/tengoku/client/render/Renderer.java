@@ -125,6 +125,7 @@ public final class Renderer implements AutoCloseable {
         mainShader.setUniform(Uniforms.SHADOW_MAP_SIZE, shadowMap.getSize());
         mainShader.setUniform(Uniforms.SHADOW_FILTER_RADIUS, Options.SHADOW_FILTER_RADIUS.getValue());
         mainShader.setUniform(Uniforms.SHADOW_SOFTNESS, Options.SHADOW_SOFTNESS.getValue());
+        mainShader.setUniform(Uniforms.SHADOW_SAMPLE_COUNT, Options.SHADOW_SAMPLE_COUNT.getValue());
 
         for (RenderInstance renderInstance : renderFrame.renderInstances()) {
             GpuMesh gpuMesh = renderInstance.gpuMesh();
