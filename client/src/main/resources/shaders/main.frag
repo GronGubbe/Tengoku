@@ -58,9 +58,11 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
     vec3 toLight = -lightToFragment / max(current, 0.001);
 
     float texel = 2.0 * current / uShadowMapSize;
-    float slope = 1.0 - dot(surfaceNormal, toLight);
+    float filterRadius = texel * max(uShadowFilterRadius, 0) * max(uShadowSoftness, 0.0);
 
-    float bias = texel * (1.0 + 3.0 * slope);
+    float cosAngle = max(dot(surfaceNormal, toLight), 0.05);
+    float tanAngle = sqrt(1.0 - cosAngle * cosAngle) / cosAngle;
+    float bias = texel * (1.0 + 2.0 * tanAngle);
 
     vec3 offsetPosition = vWorldPosition + surfaceNormal * (texel * 1.5);
     vec3 lookupDirection = offsetPosition - lightPosition;
@@ -71,8 +73,8 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
     vec3 right = normalize(cross(helper, forward));
     vec3 up = cross(forward, right);
 
-    float depth = (current - bias) / uShadowFarPlane;
-    float filterRadius = texel * max(uShadowFilterRadius, 0) * max(uShadowSoftness, 0.0);
+    float planeDistance = dot(surfaceNormal, lightToFragment);
+    float maxDelta = filterRadius * 20.0;
 
     float lit = 0.0;
 
@@ -83,10 +85,16 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
         vec2 samplePosition = radius * vec2(cos(theta), sin(theta));
         vec3 offset = (right * samplePosition.x + up * samplePosition.y) * filterRadius;
 
-        lit += texture(uShadowMap, vec4(lookupDirection + offset, depth));
+        vec3 sampleDirection = lookupDirection + offset;
+
+        float denominator = min(dot(surfaceNormal, normalize(sampleDirection)), -0.02);
+        float receiver = clamp(planeDistance / denominator, current - maxDelta, current + maxDelta);
+
+        lit += texture(uShadowMap, vec4(sampleDirection, (receiver - bias) / uShadowFarPlane));
     }
 
-    return lit / uShadowSampleCount;
+    float grazingFade = smoothstep(0.0, 0.035, dot(surfaceNormal, toLight));
+    return mix(1.0, lit / uShadowSampleCount, grazingFade);
 }
 
 float hashPixel(vec2 pixel) {
