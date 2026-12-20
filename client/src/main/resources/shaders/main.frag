@@ -89,6 +89,30 @@ float shadowFactor(vec3 lightPosition, vec3 surfaceNormal) {
     return lit / uShadowSampleCount;
 }
 
+float hashPixel(vec2 pixel) {
+    return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
+}
+
+float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 linearToSRGB(vec3 color) {
+    vec3 low = color * 12.92;
+    vec3 high = 1.055 * pow(color, vec3(1.0 / 2.4)) - 0.055;
+
+    return mix(high, low, lessThanEqual(color, vec3(0.0031308)));
+}
+
+vec3 sRGBToLinear(vec3 color) {
+    vec3 low = color / 12.92;
+    vec3 high = pow((color + 0.055) / 1.055, vec3(2.4));
+
+    return mix(high, low, lessThanEqual(color, vec3(0.04045)));
+}
+
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {
     float factor = pow(1.0 - clamp(cosTheta, 0.0, 1.0), 5.0);
 
@@ -190,6 +214,15 @@ void main() {
 
     vec3 ambientLighting = baseColor.rgb * uAmbientIntensity;
     vec3 finalColor = ambientLighting + totalLighting;
+
+    vec3 encodedColor = linearToSRGB(max(finalColor, vec3(0.0)));
+
+    float noiseA = hashPixel(gl_FragCoord.xy);
+    float noiseB = hash12(gl_FragCoord.xy);
+    float dither = (noiseA + noiseB - 1.0) / 255.0;
+
+    encodedColor = clamp(encodedColor + vec3(dither), 0.0, 1.0);
+    finalColor = sRGBToLinear(encodedColor);
 
     oColor = vec4(finalColor, baseColor.a);
 }
