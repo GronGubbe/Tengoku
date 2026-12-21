@@ -15,6 +15,8 @@ public final class Options {
     public static final Option<Float> SHADOW_SOFTNESS = new Option<>("shadowSoftness", 1.0f, new Option.Range(0.0, 3.0));
     public static final Option<Integer> SHADOW_SAMPLE_COUNT = new Option<>("shadowSamples", 32, new Option.Range(4, 64));
 
+    public static final Option<Float> RENDER_SCALE = new Option<>("renderScale", 1.0f, new Option.Range(0.25f, 2.0f));
+
     public static final Map<String, Option<?>> OPTIONS;
 
     static {
@@ -28,6 +30,8 @@ public final class Options {
         options.put(SHADOW_FILTER_RADIUS.getName(), SHADOW_FILTER_RADIUS);
         options.put(SHADOW_SOFTNESS.getName(), SHADOW_SOFTNESS);
         options.put(SHADOW_SAMPLE_COUNT.getName(), SHADOW_SAMPLE_COUNT);
+
+        options.put(RENDER_SCALE.getName(), RENDER_SCALE);
 
         OPTIONS = Collections.unmodifiableMap(options);
     }

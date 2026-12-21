@@ -1,6 +1,7 @@
 package net.grongubbe.tengoku.client.render;
 
 import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
+import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.RenderTarget;
 import net.grongubbe.tengoku.client.render.pass.PostPass;
@@ -9,7 +10,6 @@ import net.grongubbe.tengoku.client.render.pass.ShadowPass;
 import org.lwjgl.opengl.GL;
 
 import static org.lwjgl.opengl.GL11C.*;
-import static org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER_SRGB;
 import static org.lwjgl.opengl.GL32C.GL_TEXTURE_CUBE_MAP_SEAMLESS;
 
 public final class Renderer implements AutoCloseable {
@@ -50,10 +50,13 @@ public final class Renderer implements AutoCloseable {
         this.width = width;
         this.height = height;
 
+        int targetWidth = Math.round(Math.max(width * Options.RENDER_SCALE.getValue(), 1));
+        int targetHeight = Math.round(Math.max(height * Options.RENDER_SCALE.getValue(), 1));
+
         if (renderTarget == null) {
-            renderTarget = new RenderTarget(width, height);
+            renderTarget = new RenderTarget(targetWidth, targetHeight);
         } else {
-            renderTarget.resize(width, height);
+            renderTarget.resize(targetWidth, targetHeight);
         }
     }
 
