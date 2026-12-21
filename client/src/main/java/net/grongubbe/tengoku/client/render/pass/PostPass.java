@@ -10,6 +10,7 @@ import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuShader;
 import net.grongubbe.tengoku.client.render.gpu.shader.Uniforms;
 
 import static org.lwjgl.opengl.GL11C.*;
+import static org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER_SRGB;
 
 public final class PostPass implements AutoCloseable {
     private final GpuShader shader;
@@ -24,6 +25,7 @@ public final class PostPass implements AutoCloseable {
         FrameBufferObject.unbind();
         glViewport(0, 0, width, height);
         glDisable(GL_DEPTH_TEST);
+        glDisable(GL_FRAMEBUFFER_SRGB);
 
         shader.bind();
 

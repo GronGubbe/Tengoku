@@ -24,7 +24,6 @@ public final class Renderer implements AutoCloseable {
 
     public Renderer(ShaderAsset sceneShader, ShaderAsset depthShader, ShaderAsset postShader, GpuResourceCache gpuResourceCache, int shadowMapSize) {
         GL.createCapabilities();
-        glEnable(GL_FRAMEBUFFER_SRGB);
         glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
