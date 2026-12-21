@@ -2,11 +2,10 @@ package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.MeshAsset;
 import net.grongubbe.tengoku.client.enums.mesh.PrimitiveMode;
-import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
-import net.grongubbe.tengoku.client.render.gpu.mesh.ElementBufferObject;
-import net.grongubbe.tengoku.client.render.gpu.mesh.VertexArrayObject;
-import net.grongubbe.tengoku.client.render.gpu.mesh.VertexBufferObject;
+import net.grongubbe.tengoku.client.render.gpu.glObjects.ElementBufferObject;
+import net.grongubbe.tengoku.client.render.gpu.glObjects.VertexArrayObject;
+import net.grongubbe.tengoku.client.render.gpu.glObjects.VertexBufferObject;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL20C.glEnableVertexAttribArray;
@@ -103,20 +102,16 @@ public final class GpuMesh implements IGpuResource<MeshAsset> {
         vao.unbind();
     }
 
-    public boolean hasIndices() {
-        return hasIndices;
-    }
+    public void draw() {
+        bind();
 
-    public int getIndexCount() {
-        return indexCount;
-    }
+        if (hasIndices) {
+            glDrawElements(primitiveMode, indexCount, GL_UNSIGNED_INT, 0L);
+        } else {
+            glDrawArrays(primitiveMode, 0, vertexCount);
+        }
 
-    public int getVertexCount() {
-        return vertexCount;
-    }
-
-    public int getPrimitiveMode() {
-        return primitiveMode;
+        unbind();
     }
 
     @Override

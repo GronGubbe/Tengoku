@@ -1,4 +1,4 @@
-package net.grongubbe.tengoku.client.render.gpu.mesh;
+package net.grongubbe.tengoku.client.render.gpu.glObjects;
 
 import static org.lwjgl.opengl.GL30C.glDeleteVertexArrays;
 import static org.lwjgl.opengl.GL30C.glBindVertexArray;

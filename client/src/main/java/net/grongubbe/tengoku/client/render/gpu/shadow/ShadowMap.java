@@ -1,5 +1,8 @@
 package net.grongubbe.tengoku.client.render.gpu.shadow;
 
+import net.grongubbe.tengoku.client.render.gpu.glObjects.FrameBufferObject;
+import net.grongubbe.tengoku.client.render.gpu.glObjects.GLTexture;
+
 import java.nio.ByteBuffer;
 
 import static org.lwjgl.opengl.GL11C.*;
@@ -9,50 +12,32 @@ import static org.lwjgl.opengl.GL14C.GL_DEPTH_COMPONENT24;
 import static org.lwjgl.opengl.GL30C.*;
 
 public final class ShadowMap implements AutoCloseable {
-    private final int frameBufferId;
-    private final int textureId;
+    private final FrameBufferObject fbo;
+    private final GLTexture depthTexture;
+
     private final int size;
 
     public ShadowMap(int size) {
+        fbo = new FrameBufferObject();
+        depthTexture = new GLTexture(size, size, GL_TEXTURE_CUBE_MAP, GL_DEPTH_COMPONENT24, GL_DEPTH_COMPONENT, GL_FLOAT, null);
+
         this.size = size;
-        frameBufferId = glGenFramebuffers();
-        textureId = glGenTextures();
+
+        depthTexture.bind();
+        depthTexture.setParameter(GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
+        depthTexture.setParameter(GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
 
         try {
-            if (frameBufferId == 0 || textureId == 0) {
-                throw new IllegalStateException("Failed to create shadow map");
-            }
+            fbo.bind();
 
-            glBindTexture(GL_TEXTURE_CUBE_MAP, textureId);
+            fbo.attachCubeFace(GL_DEPTH_ATTACHMENT, depthTexture.id(), 0);
 
-            for (int face = 0; face < 6; face++) {
-                glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, 0, GL_DEPTH_COMPONENT24, size, size, 0, GL_DEPTH_COMPONENT, GL_FLOAT, (ByteBuffer) null);
-            }
+            fbo.setDrawBuffers();
+            fbo.setReadBuffer(GL_NONE);
 
-            glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-            glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            fbo.checkComplete();
 
-            glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-            glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-
-            glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
-            glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_COMPARE_FUNC, GL_LEQUAL);
-
-            glBindTexture(GL_TEXTURE_CUBE_MAP, 0);
-            glBindFramebuffer(GL_FRAMEBUFFER, frameBufferId);
-
-            glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_CUBE_MAP_POSITIVE_X, textureId, 0);
-
-            glDrawBuffer(GL_NONE);
-            glReadBuffer(GL_NONE);
-
-            int status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
-            if (status != GL_FRAMEBUFFER_COMPLETE) {
-                throw new IllegalStateException("Incomplete framebuffer: 0x" + Integer.toHexString(status));
-            }
-
-            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            fbo.unbind();
         } catch (RuntimeException | Error e) {
             close();
             throw e;
@@ -60,27 +45,23 @@ public final class ShadowMap implements AutoCloseable {
     }
 
     public void beginPass() {
-        glBindFramebuffer(GL_FRAMEBUFFER, frameBufferId);
+        fbo.bind();
         glViewport(0, 0, size, size);
     }
 
     public void selectFace(int face) {
-        if (face < 0 || face >= 6) {
-            throw new IllegalArgumentException("Invalid cubemap face: " + face);
-        }
-
-        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_CUBE_MAP_POSITIVE_X + face, textureId, 0);
+        fbo.attachCubeFace(GL_DEPTH_ATTACHMENT, depthTexture.id(), face);
 
         glClear(GL_DEPTH_BUFFER_BIT);
     }
 
     public void endPass() {
-        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        fbo.unbind();
     }
 
     public void bindTexture(int textureUnit) {
         glActiveTexture(GL_TEXTURE0 + textureUnit);
-        glBindTexture(GL_TEXTURE_CUBE_MAP, textureId);
+        depthTexture.bind();
     }
 
     public int getSize() {
@@ -89,7 +70,7 @@ public final class ShadowMap implements AutoCloseable {
 
     @Override
     public void close() {
-        glDeleteTextures(textureId);
-        glDeleteFramebuffers(frameBufferId);
+        depthTexture.close();
+        fbo.close();
     }
 }

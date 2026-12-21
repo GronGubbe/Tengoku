@@ -83,14 +83,15 @@ public final class Tengoku implements Runnable, AutoCloseable {
         assetCache = new AssetCache();
         gpuResourceCache = new GpuResourceCache();
 
-        ShaderAsset mainShader;
+        ShaderAsset sceneShader;
         ShaderAsset depthShader;
+        ShaderAsset postShader;
         TextureDefaults textureDefaults;
 
         try {
-            mainShader = assetCache.load("shaders/main", ShaderAsset.class, ShaderLoader::load);
+            sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
         } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load main shader", e);
+            throw new UncheckedIOException("Failed to load scene shader", e);
         }
 
         try {
@@ -99,7 +100,13 @@ public final class Tengoku implements Runnable, AutoCloseable {
             throw new UncheckedIOException("Failed to load depth shader", e);
         }
 
-        renderer = new Renderer(mainShader, depthShader, gpuResourceCache, Options.SHADOW_MAP_SIZE.getValue());
+        try {
+            postShader = assetCache.load("shaders/post", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load post shader", e);
+        }
+
+        renderer = new Renderer(sceneShader, depthShader, postShader, gpuResourceCache, Options.SHADOW_MAP_SIZE.getValue());
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
