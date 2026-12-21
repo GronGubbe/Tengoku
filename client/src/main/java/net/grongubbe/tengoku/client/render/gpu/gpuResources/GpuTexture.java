@@ -2,6 +2,7 @@ package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
 import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
+import net.grongubbe.tengoku.client.render.gpu.glObjects.GLTexture;
 import org.lwjgl.system.MemoryUtil;
 
 import java.nio.ByteBuffer;
@@ -13,52 +14,50 @@ import static org.lwjgl.opengl.GL13C.GL_TEXTURE0;
 import static org.lwjgl.opengl.GL13C.glActiveTexture;
 import static org.lwjgl.opengl.GL14C.GL_MIRRORED_REPEAT;
 import static org.lwjgl.opengl.GL21C.GL_SRGB8_ALPHA8;
-import static org.lwjgl.opengl.GL30C.glGenerateMipmap;
 
 public final class GpuTexture implements IGpuResource<TextureAsset> {
-    private final int textureId;
+    private final GLTexture texture;
 
     private GpuTexture(byte[] pixelData, int width, int height, int magFilter, int minFilter, int wrapS, int wrapT, int internalFormat) {
-        textureId = glGenTextures();
+        GLTexture glTexture = null;
+        ByteBuffer pixelBuffer = MemoryUtil.memAlloc(pixelData.length);
 
         try {
-            if (textureId == 0) {
-                throw new IllegalStateException("Failed to create texture");
-            }
+            pixelBuffer.put(pixelData).flip();
 
-            glBindTexture(GL_TEXTURE_2D, textureId);
+            glTexture = new GLTexture(width, height, GL_TEXTURE_2D, internalFormat, GL_RGBA, GL_UNSIGNED_BYTE, pixelBuffer);
 
-            ByteBuffer pixelBuffer = MemoryUtil.memAlloc(pixelData.length);
+            glTexture.bind();
 
             try {
-                pixelBuffer.put(pixelData).flip();
-                glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixelBuffer);
-            } finally {
-                MemoryUtil.memFree(pixelBuffer);
-            }
+                glTexture.setFilter(magFilter,  minFilter);
+                glTexture.setWrap(wrapS, wrapT);
 
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, magFilter);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, minFilter);
+                switch (minFilter) {
+                    case GL_NEAREST_MIPMAP_NEAREST,
+                         GL_LINEAR_MIPMAP_NEAREST,
+                         GL_NEAREST_MIPMAP_LINEAR,
+                         GL_LINEAR_MIPMAP_LINEAR -> glTexture.generateMipmaps();
 
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrapS);
-            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrapT);
+                    case GL_NEAREST, GL_LINEAR -> {
+                    }
 
-            switch (minFilter) {
-                case GL_NEAREST_MIPMAP_NEAREST,
-                     GL_LINEAR_MIPMAP_NEAREST,
-                     GL_NEAREST_MIPMAP_LINEAR,
-                     GL_LINEAR_MIPMAP_LINEAR -> glGenerateMipmap(GL_TEXTURE_2D);
-
-                case GL_NEAREST, GL_LINEAR -> {
+                    default -> throw new IllegalArgumentException("Unknown minification filter: " + minFilter);
                 }
-
-                default -> throw new IllegalArgumentException("Unknown minification filter: " + minFilter);
+            } finally {
+                glTexture.unbind();
             }
 
-            glBindTexture(GL_TEXTURE_2D, 0);
+            texture = glTexture;
+
         } catch (RuntimeException | Error e) {
-            close();
+            if (glTexture != null) {
+                glTexture.close();
+            }
+
             throw e;
+        } finally {
+            MemoryUtil.memFree(pixelBuffer);
         }
     }
 
@@ -101,16 +100,16 @@ public final class GpuTexture implements IGpuResource<TextureAsset> {
 
     public void bind(int textureUnit) {
         glActiveTexture(GL_TEXTURE0 + textureUnit);
-        glBindTexture(GL_TEXTURE_2D, textureId);
+        texture.bind();
     }
 
     public void unbind(int textureUnit) {
         glActiveTexture(GL_TEXTURE0 + textureUnit);
-        glBindTexture(GL_TEXTURE_2D, 0);
+        texture.unbind();
     }
 
     @Override
     public void close() {
-        glDeleteTextures(textureId);
+        texture.close();
     }
 }

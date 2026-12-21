@@ -51,27 +51,35 @@ public final class GLTexture implements AutoCloseable {
             throw new IllegalStateException("Failed to generate texture");
         }
 
-        bind();
+        try {
+            bind();
 
-        if (target == GL_TEXTURE_2D) {
-            glTexImage2D(target, 0, internalFormat, width, height, 0, format, type, data);
-        } else {
-            for (int face : CUBE_MAP_FACES) {
-                glTexImage2D(face, 0, internalFormat, width, height, 0, format, type, (ByteBuffer) null);
+            try {
+                if (target == GL_TEXTURE_2D) {
+                    glTexImage2D(target, 0, internalFormat, width, height, 0, format, type, data);
+                } else {
+                    for (int face : CUBE_MAP_FACES) {
+                        glTexImage2D(face, 0, internalFormat, width, height, 0, format, type, (ByteBuffer) null);
+                    }
+                }
+
+                glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+                glTexParameteri(target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+                glTexParameteri(target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+                glTexParameteri(target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+                if (target == GL_TEXTURE_CUBE_MAP) {
+                    glTexParameteri(target, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+                }
+            } finally {
+                unbind();
             }
+
+        } catch (RuntimeException | Error e) {
+            close();
+            throw e;
         }
-
-        glTexParameteri(target, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(target, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-        glTexParameteri(target, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(target, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-
-        if (target == GL_TEXTURE_CUBE_MAP) {
-            glTexParameteri(target, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
-        }
-
-        unbind();
     }
 
     public void bind() {
@@ -107,9 +115,9 @@ public final class GLTexture implements AutoCloseable {
         glTexSubImage2D(target, 0, 0, 0, width, height, format, type, data);
     }
 
-    public void setFilter(int min, int mag) {
-        glTexParameteri(target, GL_TEXTURE_MIN_FILTER, min);
+    public void setFilter(int mag, int min) {
         glTexParameteri(target, GL_TEXTURE_MAG_FILTER, mag);
+        glTexParameteri(target, GL_TEXTURE_MIN_FILTER, min);
     }
 
     public void setWrap(int s, int t) {
