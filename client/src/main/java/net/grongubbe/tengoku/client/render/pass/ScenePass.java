@@ -66,7 +66,7 @@ public final class ScenePass implements AutoCloseable {
 
         shader.setUniform(Uniforms.SHADOW_FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
 
-        shader.setUniform(Uniforms.SHADOWS_ENABLED, Options.SHADOWS_ENABLED.getValue() ? 1 : 0);
+        shader.setUniform(Uniforms.SHADOWS_ENABLED, Options.SHADOWS_ENABLED.getValue());
         shader.setUniform(Uniforms.SHADOW_MAP_SIZE, shadowMap.getSize());
         shader.setUniform(Uniforms.SHADOW_FILTER_RADIUS, Options.SHADOW_FILTER_RADIUS.getValue());
         shader.setUniform(Uniforms.SHADOW_SOFTNESS, Options.SHADOW_SOFTNESS.getValue());

@@ -22,6 +22,8 @@ public final class Uniforms {
 
     public static final String SHADOW_MAP = "uShadowMap";
     public static final String SCENE_COLOR = "uSceneColor";
+    public static final String SOURCE_COLOR = "uSourceColor";
+    public static final String ENCODED_COLOR = "uEncodedColor";
 
     public static final String SHADOW_FAR_PLANE = "uShadowFarPlane";
 
@@ -33,6 +35,8 @@ public final class Uniforms {
 
     public static final String LIGHT_POSITION = "uLightPosition";
     public static final String LIGHT_MATRIX = "uLightMatrix";
+
+    public static final String TEXEL_SIZE = "uTexelSize";
 
     private Uniforms() {
     }

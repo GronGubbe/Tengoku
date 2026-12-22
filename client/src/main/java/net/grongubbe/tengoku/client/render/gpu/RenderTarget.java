@@ -3,18 +3,17 @@ package net.grongubbe.tengoku.client.render.gpu;
 import net.grongubbe.tengoku.client.render.gpu.glObjects.FrameBufferObject;
 import net.grongubbe.tengoku.client.render.gpu.glObjects.GLTexture;
 
-import java.nio.ByteBuffer;
-
 import static org.lwjgl.opengl.GL11C.*;
-import static org.lwjgl.opengl.GL12C.GL_CLAMP_TO_EDGE;
-import static org.lwjgl.opengl.GL14C.*;
+import static org.lwjgl.opengl.GL13C.GL_TEXTURE0;
+import static org.lwjgl.opengl.GL13C.glActiveTexture;
+import static org.lwjgl.opengl.GL14C.GL_DEPTH_COMPONENT24;
 import static org.lwjgl.opengl.GL30C.*;
 
 public final class RenderTarget implements AutoCloseable {
     private final FrameBufferObject fbo;
 
     private final GLTexture colorTexture;
-    private final GLTexture depthTexture;
+    private final GLTexture depthTexture;   // TODO: Do something about some renderTarget instances might not use depthTexture
 
     private int width;
     private int height;
@@ -49,6 +48,10 @@ public final class RenderTarget implements AutoCloseable {
     }
 
     public void resize(int width, int height) {
+        if (this.width == width && this.height == height)  {
+            return;
+        }
+
         this.width = width;
         this.height = height;
 
@@ -66,6 +69,14 @@ public final class RenderTarget implements AutoCloseable {
     public void bindColorTexture(int unit) {
         glActiveTexture(GL_TEXTURE0 + unit);
         colorTexture.bind();
+    }
+
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
     }
 
     @Override

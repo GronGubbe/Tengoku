@@ -4,9 +4,7 @@ import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
 import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.RenderTarget;
-import net.grongubbe.tengoku.client.render.pass.PostPass;
-import net.grongubbe.tengoku.client.render.pass.ScenePass;
-import net.grongubbe.tengoku.client.render.pass.ShadowPass;
+import net.grongubbe.tengoku.client.render.pass.*;
 import org.lwjgl.opengl.GL;
 
 import static org.lwjgl.opengl.GL11C.*;
@@ -15,31 +13,46 @@ import static org.lwjgl.opengl.GL32C.GL_TEXTURE_CUBE_MAP_SEAMLESS;
 public final class Renderer implements AutoCloseable {
     private final ShadowPass shadowPass;
     private final ScenePass scenePass;
-    private final PostPass postPass;
+    private final EncodePass encodePass;
+    private final FxaaPass fxaaPass;
+    private final FinalPass finalPass;
 
     private int width;
     private int height;
 
-    private RenderTarget renderTarget;
+    private RenderTarget sceneTarget;
+    private RenderTarget encodedTarget;
+    private RenderTarget fxaaTarget;
 
-    public Renderer(ShaderAsset sceneShader, ShaderAsset depthShader, ShaderAsset postShader, GpuResourceCache gpuResourceCache, int shadowMapSize) {
+    public Renderer(ShaderAsset sceneShader, ShaderAsset depthShader, ShaderAsset encodeShader, ShaderAsset fxaaShader, ShaderAsset finalShader, GpuResourceCache gpuResourceCache, int shadowMapSize) {
         GL.createCapabilities();
         glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
         shadowPass = new ShadowPass(depthShader, gpuResourceCache, shadowMapSize);
         scenePass = new ScenePass(sceneShader, gpuResourceCache);
-        postPass = new PostPass(postShader, gpuResourceCache);
+        encodePass = new EncodePass(encodeShader, gpuResourceCache);
+        fxaaPass = new FxaaPass(fxaaShader, gpuResourceCache);
+        finalPass = new FinalPass(finalShader, gpuResourceCache);
     }
 
     public void render(RenderFrame renderFrame) {
-        if (renderTarget == null) {
+        if (sceneTarget == null || encodedTarget == null || fxaaTarget == null) {
             return;
         }
 
         shadowPass.render(renderFrame);
-        scenePass.render(renderFrame, shadowPass.getShadowMap(), renderTarget);
-        postPass.render(renderTarget, width, height);
+        scenePass.render(renderFrame, shadowPass.getShadowMap(), sceneTarget);
+        encodePass.render(sceneTarget, encodedTarget);
+
+        RenderTarget finalSource = encodedTarget;
+
+        if (Options.FXAA_ENABLED.getValue()) {
+            fxaaPass.render(encodedTarget, fxaaTarget);
+            finalSource = fxaaTarget;
+        }
+
+        finalPass.render(finalSource, width, height);
     }
 
     public void resize(int width, int height) {
@@ -53,10 +66,22 @@ public final class Renderer implements AutoCloseable {
         int targetWidth = Math.round(Math.max(width * Options.RENDER_SCALE.getValue(), 1));
         int targetHeight = Math.round(Math.max(height * Options.RENDER_SCALE.getValue(), 1));
 
-        if (renderTarget == null) {
-            renderTarget = new RenderTarget(targetWidth, targetHeight);
+        if (encodedTarget == null) {
+            encodedTarget = new RenderTarget(targetWidth, targetHeight);
         } else {
-            renderTarget.resize(targetWidth, targetHeight);
+            encodedTarget.resize(targetWidth, targetHeight);
+        }
+
+        if (sceneTarget == null) {
+            sceneTarget = new RenderTarget(targetWidth, targetHeight);
+        } else {
+            sceneTarget.resize(targetWidth, targetHeight);
+        }
+
+        if (fxaaTarget == null) {
+            fxaaTarget = new RenderTarget(targetWidth, targetHeight);
+        } else  {
+            fxaaTarget.resize(targetWidth, targetHeight);
         }
     }
 
@@ -64,10 +89,20 @@ public final class Renderer implements AutoCloseable {
     public void close() {
         shadowPass.close();
         scenePass.close();
-        postPass.close();
+        encodePass.close();
+        fxaaPass.close();
+        finalPass.close();
 
-        if (renderTarget != null) {
-            renderTarget.close();
+        if (encodedTarget != null) {
+            encodedTarget.close();
+        }
+
+        if (sceneTarget != null) {
+            sceneTarget.close();
+        }
+
+        if (fxaaTarget != null) {
+            fxaaTarget.close();
         }
     }
 }

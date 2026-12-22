@@ -2,10 +2,7 @@ package net.grongubbe.tengoku.client.render.gpu.gpuResources;
 
 import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
 import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
+import org.joml.*;
 import org.lwjgl.system.MemoryStack;
 
 import java.nio.FloatBuffer;
@@ -102,12 +99,20 @@ public final class GpuShader implements IGpuResource<ShaderAsset> {
         return location;
     }
 
+    public void setUniform(String name, boolean value) {
+        glUniform1i(getUniformLocation(name), value ? 1 : 0);
+    }
+
     public void setUniform(String name, int value) {
         glUniform1i(getUniformLocation(name), value);
     }
 
     public void setUniform(String name, float value) {
         glUniform1f(getUniformLocation(name), value);
+    }
+
+    public void setUniform(String name, Vector2f vector) {
+        glUniform2f(getUniformLocation(name), vector.x, vector.y);
     }
 
     public void setUniform(String name, Vector3f vector) {

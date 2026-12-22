@@ -85,7 +85,10 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         ShaderAsset sceneShader;
         ShaderAsset depthShader;
-        ShaderAsset postShader;
+        ShaderAsset encodeShader;
+        ShaderAsset fxaaShader;
+        ShaderAsset finalShader;
+
         TextureDefaults textureDefaults;
 
         try {
@@ -101,12 +104,24 @@ public final class Tengoku implements Runnable, AutoCloseable {
         }
 
         try {
-            postShader = assetCache.load("shaders/post", ShaderAsset.class, ShaderLoader::load);
+            encodeShader = assetCache.load("shaders/encode", ShaderAsset.class, ShaderLoader::load);
         } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load post shader", e);
+            throw new UncheckedIOException("Failed to load encode shader", e);
         }
 
-        renderer = new Renderer(sceneShader, depthShader, postShader, gpuResourceCache, Options.SHADOW_MAP_SIZE.getValue());
+        try {
+            fxaaShader = assetCache.load("shaders/fxaa", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load fxaa shader", e);
+        }
+
+        try {
+            finalShader = assetCache.load("shaders/final", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load final shader", e);
+        }
+
+        renderer = new Renderer(sceneShader, depthShader, encodeShader, fxaaShader, finalShader, gpuResourceCache, Options.SHADOW_MAP_SIZE.getValue());
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
