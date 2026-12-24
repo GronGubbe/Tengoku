@@ -7,8 +7,10 @@ uniform sampler2D uSource;
 out vec4 oColor;
 
 void main() {
-    vec3 color = texture(uSource, vTexCoord).rgb;
-    vec3 tonemapped = color / (1 + color);
+    float exposure = 0.6;
 
-    oColor = vec4(tonemapped, 1);
+    vec3 color = texture(uSource, vTexCoord).rgb * exposure;
+    vec3 mapped = color * (2.51 * color + 0.03) / (color * (2.43 * color + 0.59) + 0.14);
+
+    oColor = vec4(mapped, 1);
 }

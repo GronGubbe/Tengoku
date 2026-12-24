@@ -18,7 +18,7 @@ public final class Options {
     public static final Option<Float> RENDER_SCALE = new Option<>("renderScale", 1.0f, new Option.Range(0.25f, 2.0f));
 
     public static final Option<Boolean> FXAA_ENABLED = new Option<>("fxaaEnabled", true);
-    public static final Option<Boolean> TONEMAPPING_ENABLED = new Option<>("tonemappingEnabled", true);
+    public static final Option<Boolean> TONEMAPPING_ENABLED = new Option<>("tonemappingEnabled", false);
 
     public static final Map<String, Option<?>> OPTIONS;
 

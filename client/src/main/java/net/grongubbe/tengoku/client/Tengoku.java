@@ -60,7 +60,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
     private boolean initialized = false;
 
-    private static final boolean ORBIT_LIGHT = true;
+    private static final boolean ORBIT_LIGHT = false;
     private float lightOrbitAngle = 0.0f;
 
     public Tengoku() {
@@ -115,19 +115,19 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         createCamera();
         createLight(new Vector3f(0.0f, 1.6f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
-        createObject(new Vector3f(0.0f, 0.049f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
+        createObject(new Vector3f(-2.0f, 0.049f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
 
-        createObject(new Vector3f(0.0f, -0.05f, 0.0f), new Vector3f(6.0f, 0.1f, 6.0f), "models/cube.glb");
-        createObject(new Vector3f(0.0f, 1.5f, -3.05f), new Vector3f(6.2f, 3.0f, 0.1f), "models/cube.glb");
-        createObject(new Vector3f(-3.05f, 1.5f, 0.0f), new Vector3f(0.1f, 3.0f, 6.0f), "models/cube.glb");
+        createObject(new Vector3f(0.0f, -0.05f, 0.0f), new Vector3f(6.0f, 0.1f, 6.0f), "models/mid_gray_cube.glb");
+        createObject(new Vector3f(0.0f, 1.5f, -3.05f), new Vector3f(6.2f, 3.0f, 0.1f), "models/light_gray_cube.glb");
+        createObject(new Vector3f(-3.05f, 1.5f, 0.0f), new Vector3f(0.1f, 3.0f, 6.0f), "models/light_gray_cube.glb");
 
-        createObject(new Vector3f(-1.2f, 0.25f, -0.8f), new Vector3f(0.5f), "models/cube.glb");
-        createObject(new Vector3f(0.9f, 1.0f, -0.6f), new Vector3f(0.3f), "models/cube.glb");
+        createRow(-1.0f, 0.5f, -1.4f, 0.3f, "white", "light_gray", "mid_gray", "dark_gray", "black");
+        createRow(-1.4f, 0.4f, -0.7f, 0.25f, "red", "green", "blue", "yellow", "cyan", "magenta", "orange", "skin");
+    }
 
-        createObject(new Vector3f(1.5f, 0.3f, 0.5f), new Vector3f(0.02f, 0.6f, 0.6f), "models/cube.glb");
-
-        for (int i = 0; i < 5; i++) {
-            createObject(new Vector3f(-2.0f + i, 0.075f, -2.2f), new Vector3f(0.15f), "models/cube.glb");
+    private void createRow(float startX, float spacing, float z, float size, String... colors) {
+        for (int i = 0; i < colors.length; i++) {
+            createObject(new Vector3f(startX + i * spacing, size / 2.0f, z), new Vector3f(size), "models/" + colors[i] + "_cube.glb");
         }
     }
 
@@ -242,10 +242,6 @@ public final class Tengoku implements Runnable, AutoCloseable {
             system.update((float) time.getFixedDeltaTime());
         }
 
-        world.getComponent(world.getEntity(2), TransformComponent.class).rotate(
-                new Quaternionf().rotationY((float) (1.0f * time.getFixedDeltaTime()))
-        );
-
         if (ORBIT_LIGHT) {
             lightOrbitAngle += 0.5f * (float) time.getFixedDeltaTime();
 
@@ -254,10 +250,6 @@ public final class Tengoku implements Runnable, AutoCloseable {
                     1.6f,
                     1.2f * (float) Math.sin(lightOrbitAngle)
             );
-        }
-
-        if (input.isKeyPressed(KeyCode.F)) {
-            Options.TONEMAPPING_ENABLED.setValue(!Options.TONEMAPPING_ENABLED.getValue());
         }
 
         if (input.isKeyPressed(KeyCode.ESCAPE)) {
