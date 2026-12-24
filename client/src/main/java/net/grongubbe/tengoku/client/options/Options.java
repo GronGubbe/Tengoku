@@ -18,6 +18,7 @@ public final class Options {
     public static final Option<Float> RENDER_SCALE = new Option<>("renderScale", 1.0f, new Option.Range(0.25f, 2.0f));
 
     public static final Option<Boolean> FXAA_ENABLED = new Option<>("fxaaEnabled", true);
+    public static final Option<Boolean> TONEMAPPING_ENABLED = new Option<>("tonemappingEnabled", true);
 
     public static final Map<String, Option<?>> OPTIONS;
 
@@ -36,6 +37,7 @@ public final class Options {
         options.put(RENDER_SCALE.getName(), RENDER_SCALE);
 
         options.put(FXAA_ENABLED.getName(), FXAA_ENABLED);
+        options.put(TONEMAPPING_ENABLED.getName(), TONEMAPPING_ENABLED);
 
         OPTIONS = Collections.unmodifiableMap(options);
     }

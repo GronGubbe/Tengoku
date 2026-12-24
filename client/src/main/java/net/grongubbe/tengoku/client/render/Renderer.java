@@ -22,6 +22,7 @@ public final class Renderer implements AutoCloseable {
 
     private final ShadowPass shadowPass;
     private final ScenePass scenePass;
+    private final FullscreenPass tonemapPass;
     private final FullscreenPass encodePass;
     private final FullscreenPass fxaaPass;
     private final FullscreenPass ditherPass;
@@ -38,6 +39,7 @@ public final class Renderer implements AutoCloseable {
 
         ShaderAsset depthShader;
         ShaderAsset sceneShader;
+        ShaderAsset tonemapShader;
         ShaderAsset encodeShader;
         ShaderAsset fxaaShader;
         ShaderAsset ditherShader;
@@ -52,6 +54,12 @@ public final class Renderer implements AutoCloseable {
             sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load scene shader", e);
+        }
+
+        try {
+            tonemapShader = assetCache.load("shaders/tonemap", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load tonemap shader", e);
         }
 
         try {
@@ -74,6 +82,7 @@ public final class Renderer implements AutoCloseable {
 
         shadowPass = new ShadowPass(depthShader, gpuResourceCache, shadowMapSize);
         scenePass = new ScenePass(sceneShader, gpuResourceCache);
+        tonemapPass = new FullscreenPass(tonemapShader,  gpuResourceCache);
         encodePass = new FullscreenPass(encodeShader, gpuResourceCache);
         fxaaPass = new FullscreenPass(fxaaShader, gpuResourceCache);
         ditherPass = new FullscreenPass(ditherShader, gpuResourceCache);
@@ -89,6 +98,10 @@ public final class Renderer implements AutoCloseable {
         scenePass.render(renderFrame, shadowPass.getShadowMap(), sceneTarget);
 
         RenderTarget image = encodePass.render(sceneTarget);
+
+        if (Options.TONEMAPPING_ENABLED.getValue()) {
+            image = tonemapPass.render(image);
+        }
 
         if (Options.FXAA_ENABLED.getValue()) {
             image = fxaaPass.render(image);
@@ -114,6 +127,7 @@ public final class Renderer implements AutoCloseable {
             sceneTarget.resize(targetWidth, targetHeight);
         }
 
+        tonemapPass.resize(targetWidth, targetHeight);
         encodePass.resize(targetWidth, targetHeight);
         fxaaPass.resize(targetWidth, targetHeight);
     }

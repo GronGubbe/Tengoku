@@ -256,6 +256,10 @@ public final class Tengoku implements Runnable, AutoCloseable {
             );
         }
 
+        if (input.isKeyPressed(KeyCode.F)) {
+            Options.TONEMAPPING_ENABLED.setValue(!Options.TONEMAPPING_ENABLED.getValue());
+        }
+
         if (input.isKeyPressed(KeyCode.ESCAPE)) {
             window.requestClose();
         }

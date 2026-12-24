@@ -10,6 +10,8 @@ import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuShader;
 import net.grongubbe.tengoku.client.render.gpu.shader.Uniforms;
 import org.joml.Vector2f;
 
+import java.util.Objects;
+
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL30C.GL_FRAMEBUFFER_SRGB;
 
