@@ -24,7 +24,7 @@ public final class Renderer implements AutoCloseable {
     private final ScenePass scenePass;
     private final FullscreenPass encodePass;
     private final FullscreenPass fxaaPass;
-    private final FullscreenPass finalPass;
+    private final FullscreenPass ditherPass;
 
     private int width;
     private int height;
@@ -40,7 +40,7 @@ public final class Renderer implements AutoCloseable {
         ShaderAsset depthShader;
         ShaderAsset encodeShader;
         ShaderAsset fxaaShader;
-        ShaderAsset finalShader;
+        ShaderAsset ditherShader;
 
         try {
             sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
@@ -67,16 +67,16 @@ public final class Renderer implements AutoCloseable {
         }
 
         try {
-            finalShader = assetCache.load("shaders/final", ShaderAsset.class, ShaderLoader::load);
+            ditherShader = assetCache.load("shaders/dither", ShaderAsset.class, ShaderLoader::load);
         } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load final shader", e);
+            throw new UncheckedIOException("Failed to load dither shader", e);
         }
 
         shadowPass = new ShadowPass(depthShader, gpuResourceCache, shadowMapSize);
         scenePass = new ScenePass(sceneShader, gpuResourceCache);
         encodePass = new FullscreenPass(encodeShader, gpuResourceCache);
         fxaaPass = new FullscreenPass(fxaaShader, gpuResourceCache);
-        finalPass = new FullscreenPass(finalShader, gpuResourceCache);
+        ditherPass = new FullscreenPass(ditherShader, gpuResourceCache);
     }
 
     public void render(RenderFrame renderFrame) {
@@ -94,7 +94,7 @@ public final class Renderer implements AutoCloseable {
             image = fxaaPass.render(image);
         }
 
-        finalPass.renderToWindow(image, width, height);
+        ditherPass.renderToWindow(image, width, height);
     }
 
     public void resize(int width, int height) {
@@ -124,7 +124,7 @@ public final class Renderer implements AutoCloseable {
         scenePass.close();
         encodePass.close();
         fxaaPass.close();
-        finalPass.close();
+        ditherPass.close();
 
         if (sceneTarget != null) {
             sceneTarget.close();
