@@ -36,22 +36,22 @@ public final class Renderer implements AutoCloseable {
         glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
-        ShaderAsset sceneShader;
         ShaderAsset depthShader;
+        ShaderAsset sceneShader;
         ShaderAsset encodeShader;
         ShaderAsset fxaaShader;
         ShaderAsset ditherShader;
 
         try {
-            sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load scene shader", e);
-        }
-
-        try {
             depthShader = assetCache.load("shaders/depth", ShaderAsset.class, ShaderLoader::load);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load depth shader", e);
+        }
+
+        try {
+            sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load scene shader", e);
         }
 
         try {
