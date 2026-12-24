@@ -2,6 +2,8 @@ package net.grongubbe.tengoku.client.render.gpu;
 
 import net.grongubbe.tengoku.client.render.gpu.glObjects.FrameBufferObject;
 import net.grongubbe.tengoku.client.render.gpu.glObjects.GLTexture;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL13C.GL_TEXTURE0;
@@ -10,37 +12,56 @@ import static org.lwjgl.opengl.GL14C.GL_DEPTH_COMPONENT24;
 import static org.lwjgl.opengl.GL30C.*;
 
 public final class RenderTarget implements AutoCloseable {
+    private static final Logger LOGGER = LogManager.getLogger(RenderTarget.class);
+
     private final FrameBufferObject fbo;
 
-    private final GLTexture colorTexture;
-    private final GLTexture depthTexture;   // TODO: Do something about some renderTarget instances might not use depthTexture
+    private GLTexture colorTexture;
+    private GLTexture depthTexture;
 
     private int width;
     private int height;
 
-    public RenderTarget(int width, int height) {
+    public RenderTarget(int width, int height, boolean useColor, boolean useDepth) {
         this.fbo = new FrameBufferObject();
 
         this.width = width;
         this.height = height;
 
         try {
-            colorTexture = new GLTexture(width, height, GL_TEXTURE_2D, GL_RGBA16F, GL_RGBA, GL_FLOAT, null);
-            depthTexture = new GLTexture(width, height, GL_TEXTURE_2D, GL_DEPTH_COMPONENT24, GL_DEPTH_COMPONENT, GL_FLOAT, null);
+            if (useColor) {
+                colorTexture = new GLTexture(width, height, GL_TEXTURE_2D, GL_RGBA16F, GL_RGBA, GL_FLOAT, null);
 
-            depthTexture.bind();
-            depthTexture.setFilter(GL_NEAREST, GL_NEAREST);
+                fbo.bind();
+                fbo.attachTexture2D(GL_COLOR_ATTACHMENT0, colorTexture.id());
+            } else {
+                colorTexture = null;
+            }
+
+            if (useDepth) {
+                depthTexture = new GLTexture(width, height, GL_TEXTURE_2D, GL_DEPTH_COMPONENT24, GL_DEPTH_COMPONENT, GL_FLOAT, null);
+
+                depthTexture.bind();
+                depthTexture.setFilter(GL_NEAREST, GL_NEAREST);
+
+                fbo.bind();
+                fbo.attachTexture2D(GL_DEPTH_ATTACHMENT, depthTexture.id());
+                depthTexture.unbind();
+            } else {
+                depthTexture = null;
+            }
 
             fbo.bind();
 
-            fbo.attachTexture2D(GL_COLOR_ATTACHMENT0, colorTexture.id());
-            fbo.attachTexture2D(GL_DEPTH_ATTACHMENT, depthTexture.id());
+            fbo.setDrawBuffers(useColor ? GL_COLOR_ATTACHMENT0 : GL_NONE);
 
-            fbo.setDrawBuffers(GL_COLOR_ATTACHMENT0);
+            if (!useColor) {
+                fbo.setReadBuffer(GL_NONE);
+            }
+
             fbo.checkComplete();
+            FrameBufferObject.unbind();
 
-            fbo.unbind();
-            depthTexture.unbind();
         } catch (RuntimeException | Error e) {
             close();
             throw e;
@@ -55,10 +76,15 @@ public final class RenderTarget implements AutoCloseable {
         this.width = width;
         this.height = height;
 
-        colorTexture.bind();
-        colorTexture.resize(width, height);
-        depthTexture.bind();
-        depthTexture.resize(width, height);
+        if (colorTexture != null) {
+            colorTexture.bind();
+            colorTexture.resize(width, height);
+        }
+
+        if (depthTexture != null) {
+            depthTexture.bind();
+            depthTexture.resize(width, height);
+        }
     }
 
     public void bind() {
@@ -67,6 +93,11 @@ public final class RenderTarget implements AutoCloseable {
     }
 
     public void bindColorTexture(int unit) {
+        if (colorTexture == null) {
+            LOGGER.warn("RenderTarget has no color attachment");
+            return;
+        }
+
         glActiveTexture(GL_TEXTURE0 + unit);
         colorTexture.bind();
     }

@@ -1,58 +1,100 @@
 package net.grongubbe.tengoku.client.render;
 
+import net.grongubbe.tengoku.client.asset.AssetCache;
 import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
+import net.grongubbe.tengoku.client.asset.loaders.ShaderLoader;
 import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.RenderTarget;
 import net.grongubbe.tengoku.client.render.pass.*;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 import static org.lwjgl.opengl.GL11C.*;
 import static org.lwjgl.opengl.GL32C.GL_TEXTURE_CUBE_MAP_SEAMLESS;
 
 public final class Renderer implements AutoCloseable {
+    private static final Logger LOGGER = LogManager.getLogger(Renderer.class);
+
     private final ShadowPass shadowPass;
     private final ScenePass scenePass;
-    private final EncodePass encodePass;
-    private final FxaaPass fxaaPass;
-    private final FinalPass finalPass;
+    private final FullscreenPass encodePass;
+    private final FullscreenPass fxaaPass;
+    private final FullscreenPass finalPass;
 
     private int width;
     private int height;
 
     private RenderTarget sceneTarget;
-    private RenderTarget encodedTarget;
-    private RenderTarget fxaaTarget;
 
-    public Renderer(ShaderAsset sceneShader, ShaderAsset depthShader, ShaderAsset encodeShader, ShaderAsset fxaaShader, ShaderAsset finalShader, GpuResourceCache gpuResourceCache, int shadowMapSize) {
+    public Renderer(AssetCache assetCache, GpuResourceCache gpuResourceCache, int shadowMapSize) {
         GL.createCapabilities();
         glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
+        ShaderAsset sceneShader;
+        ShaderAsset depthShader;
+        ShaderAsset encodeShader;
+        ShaderAsset fxaaShader;
+        ShaderAsset finalShader;
+
+        try {
+            sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load scene shader", e);
+        }
+
+        try {
+            depthShader = assetCache.load("shaders/depth", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load depth shader", e);
+        }
+
+        try {
+            encodeShader = assetCache.load("shaders/encode", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load encode shader", e);
+        }
+
+        try {
+            fxaaShader = assetCache.load("shaders/fxaa", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load fxaa shader", e);
+        }
+
+        try {
+            finalShader = assetCache.load("shaders/final", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load final shader", e);
+        }
+
         shadowPass = new ShadowPass(depthShader, gpuResourceCache, shadowMapSize);
         scenePass = new ScenePass(sceneShader, gpuResourceCache);
-        encodePass = new EncodePass(encodeShader, gpuResourceCache);
-        fxaaPass = new FxaaPass(fxaaShader, gpuResourceCache);
-        finalPass = new FinalPass(finalShader, gpuResourceCache);
+        encodePass = new FullscreenPass(encodeShader, gpuResourceCache);
+        fxaaPass = new FullscreenPass(fxaaShader, gpuResourceCache);
+        finalPass = new FullscreenPass(finalShader, gpuResourceCache);
     }
 
     public void render(RenderFrame renderFrame) {
-        if (sceneTarget == null || encodedTarget == null || fxaaTarget == null) {
+        if (sceneTarget == null) {
+            LOGGER.warn("Tried to render without sceneTarget created");
             return;
         }
 
         shadowPass.render(renderFrame);
         scenePass.render(renderFrame, shadowPass.getShadowMap(), sceneTarget);
-        encodePass.render(sceneTarget, encodedTarget);
 
-        RenderTarget finalSource = encodedTarget;
+        RenderTarget image = encodePass.render(sceneTarget);
 
         if (Options.FXAA_ENABLED.getValue()) {
-            fxaaPass.render(encodedTarget, fxaaTarget);
-            finalSource = fxaaTarget;
+            image = fxaaPass.render(image);
         }
 
-        finalPass.render(finalSource, width, height);
+        finalPass.renderToWindow(image, width, height);
     }
 
     public void resize(int width, int height) {
@@ -66,23 +108,14 @@ public final class Renderer implements AutoCloseable {
         int targetWidth = Math.round(Math.max(width * Options.RENDER_SCALE.getValue(), 1));
         int targetHeight = Math.round(Math.max(height * Options.RENDER_SCALE.getValue(), 1));
 
-        if (encodedTarget == null) {
-            encodedTarget = new RenderTarget(targetWidth, targetHeight);
-        } else {
-            encodedTarget.resize(targetWidth, targetHeight);
-        }
-
         if (sceneTarget == null) {
-            sceneTarget = new RenderTarget(targetWidth, targetHeight);
+            sceneTarget = new RenderTarget(targetWidth, targetHeight, true, true);
         } else {
             sceneTarget.resize(targetWidth, targetHeight);
         }
 
-        if (fxaaTarget == null) {
-            fxaaTarget = new RenderTarget(targetWidth, targetHeight);
-        } else  {
-            fxaaTarget.resize(targetWidth, targetHeight);
-        }
+        encodePass.resize(targetWidth, targetHeight);
+        fxaaPass.resize(targetWidth, targetHeight);
     }
 
     @Override
@@ -93,16 +126,8 @@ public final class Renderer implements AutoCloseable {
         fxaaPass.close();
         finalPass.close();
 
-        if (encodedTarget != null) {
-            encodedTarget.close();
-        }
-
         if (sceneTarget != null) {
             sceneTarget.close();
-        }
-
-        if (fxaaTarget != null) {
-            fxaaTarget.close();
         }
     }
 }

@@ -21,9 +21,7 @@ public final class Uniforms {
     public static final String NORMAL_SCALE = "uNormalScale";
 
     public static final String SHADOW_MAP = "uShadowMap";
-    public static final String SCENE_COLOR = "uSceneColor";
-    public static final String SOURCE_COLOR = "uSourceColor";
-    public static final String ENCODED_COLOR = "uEncodedColor";
+    public static final String SOURCE = "uSource";
 
     public static final String SHADOW_FAR_PLANE = "uShadowFarPlane";
 

@@ -2,7 +2,7 @@
 
 in vec2 vTexCoord;
 
-uniform sampler2D uSceneColor;
+uniform sampler2D uSource;
 
 out vec4 oColor;
 
@@ -14,7 +14,7 @@ vec3 linearToSRGB(vec3 color) {
 }
 
 void main() {
-    vec3 sceneColor = texture(uSceneColor, vTexCoord).rgb;
+    vec3 sceneColor = texture(uSource, vTexCoord).rgb;
     vec3 encodedColor = clamp(linearToSRGB(max(sceneColor, vec3(0.0))), 0.0, 1.0);
 
     oColor = vec4(encodedColor, 1.0);

@@ -2,7 +2,7 @@
 
 in vec2 vTexCoord;
 
-uniform sampler2D uSourceColor;
+uniform sampler2D uSource;
 
 out vec4 oColor;
 
@@ -24,5 +24,5 @@ vec4 dither(vec3 color) {
 }
 
 void main() {
-    oColor = dither(texture(uSourceColor, vTexCoord).rgb);
+    oColor = dither(texture(uSource, vTexCoord).rgb);
 }

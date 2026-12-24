@@ -2,7 +2,7 @@
 
 in vec2 vTexCoord;
 
-uniform sampler2D uEncodedColor;
+uniform sampler2D uSource;
 uniform vec2 uTexelSize;
 
 out vec4 oColor;
@@ -21,7 +21,7 @@ float luma(vec3 color) {
 }
 
 float lumaAt(vec2 uv) {
-    return luma(texture(uEncodedColor, uv).rgb);
+    return luma(texture(uSource, uv).rgb);
 }
 
 float searchEdgeEnd(vec2 startUv, vec2 dir, float localAverage, float gradientScaled, out float endDelta) {
@@ -42,7 +42,7 @@ float searchEdgeEnd(vec2 startUv, vec2 dir, float localAverage, float gradientSc
 
 void main() {
     vec2 uv = vTexCoord;
-    vec3 center = texture(uEncodedColor, uv).rgb;
+    vec3 center = texture(uSource, uv).rgb;
 
     float lumaC = luma(center);
     float lumaN = lumaAt(uv + vec2(0.0, uTexelSize.y));
@@ -110,5 +110,5 @@ void main() {
 
     float blend = max(edgeBlend, subpixel);
 
-    oColor = vec4(texture(uEncodedColor, uv + across * blend).rgb, 1.0);
+    oColor = vec4(texture(uSource, uv + across * blend).rgb, 1.0);
 }

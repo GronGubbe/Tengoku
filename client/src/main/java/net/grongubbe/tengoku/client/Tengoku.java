@@ -2,10 +2,8 @@ package net.grongubbe.tengoku.client;
 
 import net.grongubbe.tengoku.client.asset.AssetCache;
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
-import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureDefaults;
-import net.grongubbe.tengoku.client.asset.loaders.ShaderLoader;
 import net.grongubbe.tengoku.client.asset.loaders.TextureLoader;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.ISystem;
@@ -83,45 +81,9 @@ public final class Tengoku implements Runnable, AutoCloseable {
         assetCache = new AssetCache();
         gpuResourceCache = new GpuResourceCache();
 
-        ShaderAsset sceneShader;
-        ShaderAsset depthShader;
-        ShaderAsset encodeShader;
-        ShaderAsset fxaaShader;
-        ShaderAsset finalShader;
-
         TextureDefaults textureDefaults;
 
-        try {
-            sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load scene shader", e);
-        }
-
-        try {
-            depthShader = assetCache.load("shaders/depth", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load depth shader", e);
-        }
-
-        try {
-            encodeShader = assetCache.load("shaders/encode", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load encode shader", e);
-        }
-
-        try {
-            fxaaShader = assetCache.load("shaders/fxaa", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load fxaa shader", e);
-        }
-
-        try {
-            finalShader = assetCache.load("shaders/final", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load final shader", e);
-        }
-
-        renderer = new Renderer(sceneShader, depthShader, encodeShader, fxaaShader, finalShader, gpuResourceCache, Options.SHADOW_MAP_SIZE.getValue());
+        renderer = new Renderer(assetCache, gpuResourceCache, Options.SHADOW_MAP_SIZE.getValue());
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
         window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
