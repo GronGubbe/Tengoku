@@ -18,6 +18,8 @@ public final class Input {
     private double mouseDeltaX;
     private double mouseDeltaY;
 
+    private double mouseScrollDeltaY;
+
     private boolean hasMousePosition;
 
     public void pressKey(KeyCode keyCode) {
@@ -42,6 +44,10 @@ public final class Input {
 
         mouseX = x;
         mouseY = y;
+    }
+
+    public void scrollMouse(double yOffset) {
+        mouseScrollDeltaY += yOffset;
     }
 
     public boolean isKeyDown(KeyCode keyCode) {
@@ -96,12 +102,26 @@ public final class Input {
         return mouseDeltaY;
     }
 
+    public double getMouseScrollDeltaY() {
+        return mouseScrollDeltaY;
+    }
+
+    public boolean isMouseScrolledUp() {
+        return mouseScrollDeltaY > 0.0;
+    }
+
+    public boolean isMouseScrolledDown() {
+        return mouseScrollDeltaY < 0.0;
+    }
+
     public void endTick() {
         keysPressed.clear();
         keysReleased.clear();
 
         mouseButtonsPressed.clear();
         mouseButtonsReleased.clear();
+
+        mouseScrollDeltaY = 0.0;
     }
 
     public void endFrame() {

@@ -5,10 +5,7 @@ import net.grongubbe.tengoku.client.input.KeyCode;
 import net.grongubbe.tengoku.client.input.MouseButton;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWCursorPosCallback;
-import org.lwjgl.glfw.GLFWKeyCallback;
-import org.lwjgl.glfw.GLFWMouseButtonCallback;
+import org.lwjgl.glfw.*;
 
 public final class GLFWInput implements AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(GLFWInput.class);
@@ -18,6 +15,7 @@ public final class GLFWInput implements AutoCloseable {
     private final GLFWKeyCallback keyCallback;
     private final GLFWMouseButtonCallback mouseButtonCallback;
     private final GLFWCursorPosCallback cursorPosCallback;
+    private final GLFWScrollCallback scrollCallback;
 
     public GLFWInput(long windowHandle, Input input) {
         this.windowHandle = windowHandle;
@@ -119,6 +117,10 @@ public final class GLFWInput implements AutoCloseable {
         cursorPosCallback = GLFWCursorPosCallback.create((_, x, y) -> input.moveMouse(x, y));
 
         GLFW.glfwSetCursorPosCallback(windowHandle, cursorPosCallback);
+
+        scrollCallback = GLFWScrollCallback.create((_, _, y) -> input.scrollMouse(y));
+
+        GLFW.glfwSetScrollCallback(windowHandle, scrollCallback);
     }
 
     @Override
@@ -126,9 +128,11 @@ public final class GLFWInput implements AutoCloseable {
         GLFW.glfwSetKeyCallback(windowHandle, null);
         GLFW.glfwSetMouseButtonCallback(windowHandle, null);
         GLFW.glfwSetCursorPosCallback(windowHandle, null);
+        GLFW.glfwSetScrollCallback(windowHandle, null);
 
         keyCallback.close();
         mouseButtonCallback.close();
         cursorPosCallback.close();
+        scrollCallback.close();
     }
 }
