@@ -27,7 +27,6 @@ import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.common.io.AppPaths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.io.IOException;

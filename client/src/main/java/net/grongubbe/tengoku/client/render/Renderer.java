@@ -22,6 +22,7 @@ public final class Renderer implements AutoCloseable {
 
     private final ShadowPass shadowPass;
     private final ScenePass scenePass;
+    private final BloomPass bloomPass;
     private final FullscreenPass tonemapPass;
     private final FullscreenPass encodePass;
     private final FullscreenPass fxaaPass;
@@ -39,6 +40,9 @@ public final class Renderer implements AutoCloseable {
 
         ShaderAsset depthShader;
         ShaderAsset sceneShader;
+        ShaderAsset bloomShader;
+        ShaderAsset bloomUpsampleShader;
+        ShaderAsset bloomCompositeShader;
         ShaderAsset tonemapShader;
         ShaderAsset encodeShader;
         ShaderAsset fxaaShader;
@@ -54,6 +58,24 @@ public final class Renderer implements AutoCloseable {
             sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to load scene shader", e);
+        }
+
+        try {
+            bloomShader = assetCache.load("shaders/bloom", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load bloom shader", e);
+        }
+
+        try {
+            bloomUpsampleShader = assetCache.load("shaders/bloomUpsample", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load bloomUpsample shader", e);
+        }
+
+        try {
+            bloomCompositeShader = assetCache.load("shaders/bloomComposite", ShaderAsset.class, ShaderLoader::load);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load bloomComposite shader", e);
         }
 
         try {
@@ -82,6 +104,7 @@ public final class Renderer implements AutoCloseable {
 
         shadowPass = new ShadowPass(depthShader, gpuResourceCache, shadowMapSize);
         scenePass = new ScenePass(sceneShader, gpuResourceCache);
+        bloomPass = new BloomPass(bloomShader, bloomUpsampleShader, bloomCompositeShader, gpuResourceCache, 5);
         tonemapPass = new FullscreenPass(tonemapShader,  gpuResourceCache);
         encodePass = new FullscreenPass(encodeShader, gpuResourceCache);
         fxaaPass = new FullscreenPass(fxaaShader, gpuResourceCache);
@@ -97,11 +120,17 @@ public final class Renderer implements AutoCloseable {
         shadowPass.render(renderFrame);
         scenePass.render(renderFrame, shadowPass.getShadowMap(), sceneTarget);
 
-        RenderTarget image = encodePass.render(sceneTarget);
+        RenderTarget image = sceneTarget;
+
+        if (Options.BLOOM_ENABLED.getValue()) {
+            image = bloomPass.render(image);
+        }
 
         if (Options.TONEMAPPING_ENABLED.getValue()) {
             image = tonemapPass.render(image);
         }
+
+        image = encodePass.render(image);
 
         if (Options.FXAA_ENABLED.getValue()) {
             image = fxaaPass.render(image);
@@ -127,6 +156,7 @@ public final class Renderer implements AutoCloseable {
             sceneTarget.resize(targetWidth, targetHeight);
         }
 
+        bloomPass.resize(targetWidth, targetHeight);
         tonemapPass.resize(targetWidth, targetHeight);
         encodePass.resize(targetWidth, targetHeight);
         fxaaPass.resize(targetWidth, targetHeight);
@@ -136,6 +166,8 @@ public final class Renderer implements AutoCloseable {
     public void close() {
         shadowPass.close();
         scenePass.close();
+        bloomPass.close();
+        tonemapPass.close();
         encodePass.close();
         fxaaPass.close();
         ditherPass.close();

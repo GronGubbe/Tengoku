@@ -22,6 +22,7 @@ public final class Uniforms {
 
     public static final String SHADOW_MAP = "uShadowMap";
     public static final String SOURCE = "uSource";
+    public static final String BLOOM = "uBloom";
 
     public static final String SHADOW_FAR_PLANE = "uShadowFarPlane";
 
@@ -35,6 +36,9 @@ public final class Uniforms {
     public static final String LIGHT_MATRIX = "uLightMatrix";
 
     public static final String TEXEL_SIZE = "uTexelSize";
+
+    public static final String BLOOM_LEVELS = "uLevels";
+    public static final String BLOOM_STRENGTH = "uBloomStrength";
 
     private Uniforms() {
     }
