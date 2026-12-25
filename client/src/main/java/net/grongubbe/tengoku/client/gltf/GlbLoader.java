@@ -12,6 +12,10 @@ public final class GlbLoader {
     public ModelAsset load(String path) throws IOException {
         GlbData data = reader.read(ResourceLoader.readBytes(path));
 
-        return importer.importModel(data);
+        try {
+            return importer.importModel(data);
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException("Failed to import model '" + path + "': " + exception.getMessage(), exception);
+        }
     }
 }

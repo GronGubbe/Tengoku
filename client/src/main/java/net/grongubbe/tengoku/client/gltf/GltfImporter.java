@@ -103,6 +103,10 @@ final class GltfImporter {
                     }
                 }
 
+                if (!attributes.has("TANGENT")) {
+                    throw new IllegalArgumentException("Mesh '" + (mesh.has("name") ? mesh.get("name").getAsString() : "<unnamed>") + "' has no tangent data");
+                }
+
                 if (primitive.has("indices")) {
                     int indicesIndex = primitive.get("indices").getAsInt();
                     meshBuilder.indices(readIndices(gson, accessorReader, root, indicesIndex));
