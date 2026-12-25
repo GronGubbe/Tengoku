@@ -7,13 +7,10 @@ import java.io.IOException;
 import java.util.Objects;
 
 public final class ShaderLoader {
-    public static ShaderAsset load(String path) throws IOException {
-        Objects.requireNonNull(path, "path");
+    public static ShaderAsset load(String vert, String frag) throws IOException {
+        Objects.requireNonNull(vert, "vert");
+        Objects.requireNonNull(frag, "frag");
 
-        return new ShaderAsset(
-                path,
-                ResourceLoader.readString(path + ".vert"),
-                ResourceLoader.readString(path + ".frag")
-        );
+        return new ShaderAsset(null, ResourceLoader.readString(vert), ResourceLoader.readString(frag));
     }
 }

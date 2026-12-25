@@ -38,69 +38,15 @@ public final class Renderer implements AutoCloseable {
         glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
-        ShaderAsset depthShader;
-        ShaderAsset sceneShader;
-        ShaderAsset bloomShader;
-        ShaderAsset bloomUpsampleShader;
-        ShaderAsset bloomCompositeShader;
-        ShaderAsset tonemapShader;
-        ShaderAsset encodeShader;
-        ShaderAsset fxaaShader;
-        ShaderAsset ditherShader;
-
-        try {
-            depthShader = assetCache.load("shaders/depth", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load depth shader", e);
-        }
-
-        try {
-            sceneShader = assetCache.load("shaders/scene", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load scene shader", e);
-        }
-
-        try {
-            bloomShader = assetCache.load("shaders/bloom", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load bloom shader", e);
-        }
-
-        try {
-            bloomUpsampleShader = assetCache.load("shaders/bloomUpsample", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load bloomUpsample shader", e);
-        }
-
-        try {
-            bloomCompositeShader = assetCache.load("shaders/bloomComposite", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load bloomComposite shader", e);
-        }
-
-        try {
-            tonemapShader = assetCache.load("shaders/tonemap", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load tonemap shader", e);
-        }
-
-        try {
-            encodeShader = assetCache.load("shaders/encode", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load encode shader", e);
-        }
-
-        try {
-            fxaaShader = assetCache.load("shaders/fxaa", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load fxaa shader", e);
-        }
-
-        try {
-            ditherShader = assetCache.load("shaders/dither", ShaderAsset.class, ShaderLoader::load);
-        } catch (IOException e) {
-            throw new UncheckedIOException("Failed to load dither shader", e);
-        }
+        ShaderAsset depthShader = loadShader(assetCache, "shaders/depth", "shaders/depth.vert", "shaders/depth.frag");
+        ShaderAsset sceneShader = loadShader(assetCache, "shaders/scene", "shaders/scene.vert", "shaders/scene.frag");
+        ShaderAsset bloomShader = loadShader(assetCache, "shaders/bloom", "shaders/fullscreen.vert", "shaders/bloom.frag");
+        ShaderAsset bloomUpsampleShader = loadShader(assetCache, "shaders/bloomUpsample", "shaders/fullscreen.vert", "shaders/bloomUpsample.frag");
+        ShaderAsset bloomCompositeShader = loadShader(assetCache, "shaders/bloomComposite", "shaders/fullscreen.vert", "shaders/bloomComposite.frag");
+        ShaderAsset tonemapShader = loadShader(assetCache, "shaders/tonemap", "shaders/fullscreen.vert", "shaders/tonemap.frag");
+        ShaderAsset encodeShader = loadShader(assetCache, "shaders/encode", "shaders/fullscreen.vert", "shaders/encode.frag");
+        ShaderAsset fxaaShader = loadShader(assetCache, "shaders/fxaa", "shaders/fullscreen.vert", "shaders/fxaa.frag");
+        ShaderAsset ditherShader = loadShader(assetCache, "shaders/dither", "shaders/fullscreen.vert", "shaders/dither.frag");
 
         shadowPass = new ShadowPass(depthShader, gpuResourceCache, shadowMapSize);
         scenePass = new ScenePass(sceneShader, gpuResourceCache);
@@ -160,6 +106,14 @@ public final class Renderer implements AutoCloseable {
         tonemapPass.resize(targetWidth, targetHeight);
         encodePass.resize(targetWidth, targetHeight);
         fxaaPass.resize(targetWidth, targetHeight);
+    }
+
+    private ShaderAsset loadShader(AssetCache assetCache, String key, String vert, String frag) {
+        try {
+            return assetCache.load(key, ShaderAsset.class, _ -> ShaderLoader.load(vert, frag));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load shader: " + key, e);
+        }
     }
 
     @Override
