@@ -9,4 +9,5 @@ public final class RenderConstants {
     public static final int SHADOW_MAP_TEXTURE_UNIT = 6;
     public static final int SOURCE_TEXTURE_UNIT = 7;
     public static final int BLOOM_TEXTURE_UNIT = 8;
+    public static final int UI_TEXTURE_UNIT = 9;
 }

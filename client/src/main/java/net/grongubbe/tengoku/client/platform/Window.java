@@ -59,8 +59,26 @@ public final class Window implements AutoCloseable {
         }
     }
 
-    public void hideCursor() {
-        GLFW.glfwSetInputMode(handle, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_DISABLED);
+    public int getWidth() {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer width = stack.mallocInt(1);
+
+            GLFW.glfwGetWindowSize(handle, width, null);
+
+            return width.get(0);
+        }
+    }
+
+    public int getHeight() {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer height = stack.mallocInt(1);
+            GLFW.glfwGetWindowSize(handle, null, height);
+            return height.get(0);
+        }
+    }
+
+    public void setCursorMode(int mode) {
+        GLFW.glfwSetInputMode(handle, GLFW.GLFW_CURSOR, mode);
     }
 
     public boolean shouldClose() {

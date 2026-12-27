@@ -3,12 +3,6 @@ package net.grongubbe.tengoku.client.render.gpu.shadow;
 import net.grongubbe.tengoku.client.render.gpu.glObjects.FrameBufferObject;
 import net.grongubbe.tengoku.client.render.gpu.glObjects.GLTexture;
 
-import java.nio.ByteBuffer;
-
-import static org.lwjgl.opengl.GL11C.*;
-import static org.lwjgl.opengl.GL12C.*;
-import static org.lwjgl.opengl.GL13C.*;
-import static org.lwjgl.opengl.GL14C.GL_DEPTH_COMPONENT24;
 import static org.lwjgl.opengl.GL30C.*;
 
 public final class ShadowMap implements AutoCloseable {

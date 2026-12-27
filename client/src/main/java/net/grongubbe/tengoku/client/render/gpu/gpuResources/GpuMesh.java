@@ -6,8 +6,12 @@ import net.grongubbe.tengoku.client.render.gpu.IGpuResource;
 import net.grongubbe.tengoku.client.render.gpu.glObjects.ElementBufferObject;
 import net.grongubbe.tengoku.client.render.gpu.glObjects.VertexArrayObject;
 import net.grongubbe.tengoku.client.render.gpu.glObjects.VertexBufferObject;
+import org.lwjgl.system.MemoryUtil;
+
+import java.nio.FloatBuffer;
 
 import static org.lwjgl.opengl.GL11C.*;
+import static org.lwjgl.opengl.GL15C.GL_STATIC_DRAW;
 import static org.lwjgl.opengl.GL20C.glEnableVertexAttribArray;
 import static org.lwjgl.opengl.GL20C.glVertexAttribPointer;
 
@@ -43,10 +47,41 @@ public final class GpuMesh implements IGpuResource<MeshAsset> {
         }
 
         vao = new VertexArrayObject();
-        vbo = new VertexBufferObject(positions, normals, texCoords, tangents);
+        vbo = new VertexBufferObject();
+
+        FloatBuffer buffer = MemoryUtil.memAllocFloat(vertexCount * 12);
+
+        for (int i = 0; i < vertexCount; i++) {
+            int positionIndex = i * 3;
+            int normalIndex = i * 3;
+            int texCoordIndex = i * 2;
+            int tangentIndex = i * 4;
+
+            buffer.put(positions[positionIndex]);
+            buffer.put(positions[positionIndex + 1]);
+            buffer.put(positions[positionIndex + 2]);
+
+            buffer.put(normals[normalIndex]);
+            buffer.put(normals[normalIndex + 1]);
+            buffer.put(normals[normalIndex + 2]);
+
+            buffer.put(texCoords[texCoordIndex]);
+            buffer.put(texCoords[texCoordIndex + 1]);
+
+            buffer.put(tangents[tangentIndex]);
+            buffer.put(tangents[tangentIndex + 1]);
+            buffer.put(tangents[tangentIndex + 2]);
+            buffer.put(tangents[tangentIndex + 3]);
+        }
+
+        buffer.flip();
+
+        vbo.bind();
+        vbo.upload(buffer, GL_STATIC_DRAW);
+
+        MemoryUtil.memFree(buffer);
 
         vao.bind();
-        vbo.bind();
 
         glVertexAttribPointer(0, 3, GL_FLOAT, false, 12 * Float.BYTES, 0L);
         glVertexAttribPointer(1, 3, GL_FLOAT, false, 12 * Float.BYTES, 3L * Float.BYTES);

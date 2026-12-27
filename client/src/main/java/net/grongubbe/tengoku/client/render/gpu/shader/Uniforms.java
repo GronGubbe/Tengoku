@@ -40,6 +40,10 @@ public final class Uniforms {
     public static final String BLOOM_LEVELS = "uLevels";
     public static final String BLOOM_STRENGTH = "uBloomStrength";
 
+    public static final String WINDOW_SIZE = "uWindowSize";
+    public static final String COLOR = "uColor";
+    public static final String UI_TEXTURE = "uTexture";
+
     private Uniforms() {
     }
 }

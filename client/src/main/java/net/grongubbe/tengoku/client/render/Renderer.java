@@ -2,7 +2,13 @@ package net.grongubbe.tengoku.client.render;
 
 import net.grongubbe.tengoku.client.asset.AssetCache;
 import net.grongubbe.tengoku.client.asset.assets.ShaderAsset;
+import net.grongubbe.tengoku.client.asset.assets.TextureAsset;
 import net.grongubbe.tengoku.client.asset.loaders.ShaderLoader;
+import net.grongubbe.tengoku.client.asset.loaders.TextureLoader;
+import net.grongubbe.tengoku.client.enums.texture.ColorSpace;
+import net.grongubbe.tengoku.client.enums.texture.MagFilter;
+import net.grongubbe.tengoku.client.enums.texture.MinFilter;
+import net.grongubbe.tengoku.client.enums.texture.WrapMode;
 import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.RenderTarget;
@@ -27,6 +33,7 @@ public final class Renderer implements AutoCloseable {
     private final FullscreenPass encodePass;
     private final FullscreenPass fxaaPass;
     private final FullscreenPass ditherPass;
+    private final UiPass uiPass;
 
     private int width;
     private int height;
@@ -47,6 +54,7 @@ public final class Renderer implements AutoCloseable {
         ShaderAsset encodeShader = loadShader(assetCache, "shaders/encode", "shaders/fullscreen.vert", "shaders/encode.frag");
         ShaderAsset fxaaShader = loadShader(assetCache, "shaders/fxaa", "shaders/fullscreen.vert", "shaders/fxaa.frag");
         ShaderAsset ditherShader = loadShader(assetCache, "shaders/dither", "shaders/fullscreen.vert", "shaders/dither.frag");
+        ShaderAsset uiShader = loadShader(assetCache, "shaders/ui", "shaders/ui.vert", "shaders/ui.frag");
 
         shadowPass = new ShadowPass(depthShader, gpuResourceCache, shadowMapSize);
         scenePass = new ScenePass(sceneShader, gpuResourceCache);
@@ -55,6 +63,7 @@ public final class Renderer implements AutoCloseable {
         encodePass = new FullscreenPass(encodeShader, gpuResourceCache);
         fxaaPass = new FullscreenPass(fxaaShader, gpuResourceCache);
         ditherPass = new FullscreenPass(ditherShader, gpuResourceCache);
+        uiPass = new UiPass(uiShader, gpuResourceCache);
     }
 
     public void render(RenderFrame renderFrame) {
@@ -83,6 +92,7 @@ public final class Renderer implements AutoCloseable {
         }
 
         ditherPass.renderToWindow(image, width, height);
+        uiPass.render(width, height, renderFrame.uiCommands());
     }
 
     public void resize(int width, int height) {
@@ -116,6 +126,16 @@ public final class Renderer implements AutoCloseable {
         }
     }
 
+    private TextureAsset loadTexture(AssetCache assetCache, String path) {
+        try {
+            return assetCache.load(path, TextureAsset.class, _ ->
+                    TextureLoader.load(path, ColorSpace.Linear, MagFilter.NEAREST, MinFilter.NEAREST, WrapMode.CLAMP_TO_EDGE, WrapMode.CLAMP_TO_EDGE)
+            );
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load texture: " + path, e);
+        }
+    }
+
     @Override
     public void close() {
         shadowPass.close();
@@ -125,6 +145,7 @@ public final class Renderer implements AutoCloseable {
         encodePass.close();
         fxaaPass.close();
         ditherPass.close();
+        uiPass.close();
 
         if (sceneTarget != null) {
             sceneTarget.close();

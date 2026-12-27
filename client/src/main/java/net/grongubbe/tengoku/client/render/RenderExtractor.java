@@ -2,12 +2,13 @@ package net.grongubbe.tengoku.client.render;
 
 import net.grongubbe.tengoku.client.asset.assets.ModelAsset;
 import net.grongubbe.tengoku.client.asset.assets.TextureDefaults;
-import net.grongubbe.tengoku.client.ecs.components.*;
 import net.grongubbe.tengoku.client.ecs.Entity;
 import net.grongubbe.tengoku.client.ecs.World;
+import net.grongubbe.tengoku.client.ecs.components.*;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
 import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMaterial;
 import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMesh;
+import net.grongubbe.tengoku.client.render.ui.draw.IUiDrawCommand;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -25,7 +26,7 @@ public final class RenderExtractor {
         this.textureDefaults = Objects.requireNonNull(textureDefaults, "textureDefaults");
     }
 
-    public RenderFrame extract(World world, float aspectRatio, float alpha) {
+    public RenderFrame extract(World world, float aspectRatio, float alpha, List<IUiDrawCommand> uiCommands) {
         List<RenderInstance> renderInstances = new ArrayList<>();
         List<PointLightData> pointLightData = new ArrayList<>();
 
@@ -93,6 +94,6 @@ public final class RenderExtractor {
             pointLightData.add(new PointLightData(new Vector3f(interpolatedPosition), light.color(), light.intensity()));
         }
 
-        return new RenderFrame(cameraData, renderInstances, pointLightData);
+        return new RenderFrame(cameraData, renderInstances, pointLightData, uiCommands);
     }
 }

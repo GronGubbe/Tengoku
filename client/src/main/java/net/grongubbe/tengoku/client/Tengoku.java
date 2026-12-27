@@ -13,6 +13,9 @@ import net.grongubbe.tengoku.client.ecs.systems.EntityHierarchy;
 import net.grongubbe.tengoku.client.ecs.systems.FreeFlyControllerSystem;
 import net.grongubbe.tengoku.client.ecs.transform.TransformService;
 import net.grongubbe.tengoku.client.enums.texture.ColorSpace;
+import net.grongubbe.tengoku.client.enums.texture.MagFilter;
+import net.grongubbe.tengoku.client.enums.texture.MinFilter;
+import net.grongubbe.tengoku.client.enums.texture.WrapMode;
 import net.grongubbe.tengoku.client.gltf.GlbLoader;
 import net.grongubbe.tengoku.client.input.Input;
 import net.grongubbe.tengoku.client.input.KeyCode;
@@ -24,6 +27,12 @@ import net.grongubbe.tengoku.client.platform.Window;
 import net.grongubbe.tengoku.client.render.RenderExtractor;
 import net.grongubbe.tengoku.client.render.Renderer;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
+import net.grongubbe.tengoku.client.render.ui.*;
+import net.grongubbe.tengoku.client.render.ui.text.Font;
+import net.grongubbe.tengoku.client.render.ui.draw.IUiDrawCommand;
+import net.grongubbe.tengoku.client.render.ui.screen.MainMenuScreen;
+import net.grongubbe.tengoku.client.render.ui.screen.PauseScreen;
+import net.grongubbe.tengoku.client.render.ui.screen.Screen;
 import net.grongubbe.tengoku.common.io.AppPaths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -35,6 +44,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+
+import static org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED;
+import static org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL;
 
 public final class Tengoku implements Runnable, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(Tengoku.class);
@@ -54,6 +66,10 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private final GlbLoader glbLoader;
     private final TransformService transformService;
     private final EntityHierarchy entityHierarchy;
+    private final UiRoot uiRoot;
+
+    private final MainMenuScreen mainMenuScreen;
+    private final PauseScreen pauseScreen;
 
     private final List<ISystem> systems = new ArrayList<>();
 
@@ -84,7 +100,6 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         renderer = new Renderer(assetCache, gpuResourceCache, Options.SHADOW_MAP_SIZE.getValue());
         window.setFramebufferSizeCallback((_, width, height) -> renderer.resize(width, height));
-        window.hideCursor();
         renderer.resize(window.getFramebufferWidth(), window.getFramebufferHeight());
         input = new Input();
         glfwInput = new GLFWInput(window.getHandle(), input);
@@ -106,6 +121,22 @@ public final class Tengoku implements Runnable, AutoCloseable {
         glbLoader = new GlbLoader();
         transformService = new TransformService(world);
         entityHierarchy = new EntityHierarchy(world);
+        uiRoot = new UiRoot();
+
+        TextureAsset fontTexture;
+
+        try {
+            fontTexture = assetCache.load("fonts/lucida_large.png", TextureAsset.class, path -> TextureLoader.load(path, ColorSpace.Linear, MagFilter.NEAREST, MinFilter.NEAREST, WrapMode.CLAMP_TO_EDGE, WrapMode.CLAMP_TO_EDGE));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to load font", e);
+        }
+
+        Font font = new Font(fontTexture, 16, 29);
+
+        mainMenuScreen = new MainMenuScreen(font, window::requestClose, () -> setScreen(null));
+        pauseScreen = new PauseScreen(font, window::requestClose, () -> setScreen(null));
+
+        uiRoot.setScreen(mainMenuScreen);
 
         world.setEntityRemovingCallback(entityHierarchy::onEntityRemoving);
         world.setComponentRemovingCallback(entityHierarchy::onComponentRemoving);
@@ -194,6 +225,17 @@ public final class Tengoku implements Runnable, AutoCloseable {
         initialized = true;
     }
 
+    public void setScreen(Screen screen) {
+        if (screen != null) {
+            uiRoot.setScreen(screen);
+            window.setCursorMode(GLFW_CURSOR_NORMAL);
+            return;
+        }
+
+        uiRoot.setScreen(null);
+        window.setCursorMode(GLFW_CURSOR_DISABLED);
+    }
+
     @Override
     public void run() {
         if (!initialized) {
@@ -224,9 +266,20 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private void updateFrame() {
         glfw.pollEvents();
 
-        for (ISystem system : systems) {
-            if (system instanceof FreeFlyControllerSystem controllerSystem) {
-                controllerSystem.updateMouseLook();
+        if (uiRoot.getScreen() != null) {
+            int windowWidth = window.getWidth();
+            int windowHeight = window.getHeight();
+
+            if (windowWidth > 0 && windowHeight > 0) {
+                float scaleX = (float) window.getFramebufferWidth() / windowWidth;
+                float scaleY = (float) window.getFramebufferHeight() / windowHeight;
+                uiRoot.handleInput(input, scaleX, scaleY);
+            }
+        } else {
+            for (ISystem system : systems) {
+                if (system instanceof FreeFlyControllerSystem controllerSystem) {
+                    controllerSystem.updateMouseLook();
+                }
             }
         }
     }
@@ -251,8 +304,12 @@ public final class Tengoku implements Runnable, AutoCloseable {
             );
         }
 
-        if (input.isKeyPressed(KeyCode.ESCAPE)) {
-            window.requestClose();
+        if (input.isKeyPressed(KeyCode.ESCAPE) && uiRoot.getScreen() != mainMenuScreen) {
+            if (uiRoot.getScreen() == pauseScreen) {
+                setScreen(null);
+            } else {
+                setScreen(pauseScreen);
+            }
         }
 
         time.completeTick();
@@ -266,7 +323,9 @@ public final class Tengoku implements Runnable, AutoCloseable {
         if (width > 0 && height > 0) {
             float aspectRatio = (float) width / height;
 
-            renderer.render(renderExtractor.extract(world, aspectRatio, time.getAlpha()));
+            List<IUiDrawCommand> uiCommands = new ArrayList<>();
+            uiRoot.update(width, height, uiCommands);
+            renderer.render(renderExtractor.extract(world, aspectRatio, time.getAlpha(), uiCommands));
         }
     }
 
