@@ -143,7 +143,11 @@ public final class Tengoku implements Runnable, AutoCloseable {
 
         systems.add(new FreeFlyControllerSystem(world, input));
 
-        createCamera();
+        Entity camera = createCamera();
+        Entity player = createPlayer();
+
+        entityHierarchy.setParent(player, camera, false);
+
         createLight(new Vector3f(0.0f, 1.6f, 1.0f), new Vector3f(1.0f, 1.0f, 1.0f));
         createObject(new Vector3f(-2.0f, 0.049f, 0.0f), new Vector3f(0.25f), "models/goblet.glb");
 
@@ -174,6 +178,28 @@ public final class Tengoku implements Runnable, AutoCloseable {
         world.addComponent(entity, transform);
         world.addComponent(entity, camera);
         world.addComponent(entity, freeFlyControllerComponent);
+        world.addComponent(entity, new HierarchyComponent());
+
+        return entity;
+    }
+
+    private Entity createPlayer() {
+        ModelAsset modelAsset;
+
+        try {
+            modelAsset = assetCache.load("models/player.glb", ModelAsset.class, glbLoader::load);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        Entity entity = world.createEntity();
+
+        TransformComponent transform = new TransformComponent(entity, transformService);
+
+        transform.setScale(0.10f);
+
+        world.addComponent(entity, transform);
+        world.addComponent(entity, new ModelComponent(modelAsset, false));
         world.addComponent(entity, new HierarchyComponent());
 
         return entity;

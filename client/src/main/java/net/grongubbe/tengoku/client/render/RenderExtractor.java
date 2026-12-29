@@ -80,7 +80,7 @@ public final class RenderExtractor {
                 Matrix4f modelMatrix = new Matrix4f(transformMatrix);
                 modelMatrix.mul(part.transform());
 
-                RenderInstance renderInstance = new RenderInstance(gpuMesh, gpuMaterial, modelMatrix);
+                RenderInstance renderInstance = new RenderInstance(gpuMesh, gpuMaterial, modelMatrix, model.castsShadows());
                 renderInstances.add(renderInstance);
             }
         }

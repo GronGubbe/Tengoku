@@ -138,6 +138,10 @@ public final class GpuMaterial implements IGpuResource<MaterialAsset> {
         shader.setUniform(Uniforms.NORMAL_SCALE, normalScale);
     }
 
+    public boolean isDoubleSided() {
+        return doubleSided;
+    }
+
     @Override
     public void close() {
     }

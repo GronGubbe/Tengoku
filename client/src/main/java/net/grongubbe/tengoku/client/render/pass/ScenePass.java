@@ -72,9 +72,18 @@ public final class ScenePass implements AutoCloseable {
         shader.setUniform(Uniforms.SHADOW_SOFTNESS, Options.SHADOW_SOFTNESS.getValue());
         shader.setUniform(Uniforms.SHADOW_SAMPLE_COUNT, Options.SHADOW_SAMPLE_COUNT.getValue());
 
+        glEnable(GL_CULL_FACE);
+        glCullFace(GL_BACK);
+
         for (RenderInstance renderInstance : frame.renderInstances()) {
             GpuMesh gpuMesh = renderInstance.gpuMesh();
             GpuMaterial gpuMaterial = renderInstance.gpuMaterial();
+
+            if (gpuMaterial.isDoubleSided()) {
+                glDisable(GL_CULL_FACE);
+            } else {
+                glEnable(GL_CULL_FACE);
+            }
 
             shader.setUniform(Uniforms.MODEL_MATRIX, renderInstance.modelMatrix());
             shader.setUniform(Uniforms.NORMAL_MATRIX, new Matrix3f(renderInstance.modelMatrix()).invert().transpose());
@@ -83,6 +92,7 @@ public final class ScenePass implements AutoCloseable {
             gpuMesh.draw();
         }
 
+        glEnable(GL_CULL_FACE);
         shader.unbind();
     }
 

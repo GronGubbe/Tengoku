@@ -6,14 +6,14 @@ import net.grongubbe.tengoku.client.render.RenderConstants;
 import net.grongubbe.tengoku.client.render.RenderFrame;
 import net.grongubbe.tengoku.client.render.RenderInstance;
 import net.grongubbe.tengoku.client.render.gpu.GpuResourceCache;
+import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuMaterial;
 import net.grongubbe.tengoku.client.render.gpu.gpuResources.GpuShader;
 import net.grongubbe.tengoku.client.render.gpu.shader.Uniforms;
 import net.grongubbe.tengoku.client.render.gpu.shadow.ShadowMap;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-import static org.lwjgl.opengl.GL11C.GL_DEPTH_TEST;
-import static org.lwjgl.opengl.GL11C.glEnable;
+import static org.lwjgl.opengl.GL11C.*;
 
 public final class ShadowPass implements AutoCloseable {
     private static final Vector3f[] FACE_DIRECTIONS = {
@@ -57,6 +57,8 @@ public final class ShadowPass implements AutoCloseable {
         shader.setUniform(Uniforms.SHADOW_FAR_PLANE, RenderConstants.SHADOW_FAR_PLANE);
 
         shadowMap.beginPass();
+        glEnable(GL_CULL_FACE);
+        glCullFace(GL_BACK);
 
         for (int i = 0; i < 6; i++) {
             Matrix4f lightMatrix = new Matrix4f()
@@ -68,11 +70,22 @@ public final class ShadowPass implements AutoCloseable {
             shader.setUniform(Uniforms.LIGHT_MATRIX, lightMatrix);
 
             for (RenderInstance renderInstance : frame.renderInstances()) {
+                if (!renderInstance.castsShadows()) {
+                    continue;
+                }
+
+                if (renderInstance.gpuMaterial().isDoubleSided()) {
+                    glDisable(GL_CULL_FACE);
+                } else {
+                    glEnable(GL_CULL_FACE);
+                }
+
                 shader.setUniform(Uniforms.MODEL_MATRIX, renderInstance.modelMatrix());
                 renderInstance.gpuMesh().draw();
             }
         }
 
+        glEnable(GL_CULL_FACE);
         shadowMap.endPass();
         shader.unbind();
     }
