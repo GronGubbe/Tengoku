@@ -19,6 +19,8 @@ import net.grongubbe.tengoku.client.enums.texture.WrapMode;
 import net.grongubbe.tengoku.client.gltf.GlbLoader;
 import net.grongubbe.tengoku.client.input.Input;
 import net.grongubbe.tengoku.client.input.KeyCode;
+import net.grongubbe.tengoku.client.networking.Client;
+import net.grongubbe.tengoku.client.networking.RemotePlayer;
 import net.grongubbe.tengoku.client.options.Options;
 import net.grongubbe.tengoku.client.options.OptionsManager;
 import net.grongubbe.tengoku.client.platform.GLFWContext;
@@ -36,20 +38,23 @@ import net.grongubbe.tengoku.client.render.ui.screen.Screen;
 import net.grongubbe.tengoku.common.io.AppPaths;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.joml.Quaternionf;
+import org.joml.Vector3dc;
 import org.joml.Vector3f;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 import static org.lwjgl.glfw.GLFW.GLFW_CURSOR_DISABLED;
 import static org.lwjgl.glfw.GLFW.GLFW_CURSOR_NORMAL;
 
 public final class Tengoku implements Runnable, AutoCloseable {
     private static final Logger LOGGER = LogManager.getLogger(Tengoku.class);
+
+    private final Client client;
 
     private final OptionsManager optionsManager;
     private final ClientConfig clientConfig;
@@ -71,6 +76,9 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private final MainMenuScreen mainMenuScreen;
     private final PauseScreen pauseScreen;
 
+    private final Entity player;
+    private final Map<Integer, Entity> remoteEntities = new HashMap<>();
+
     private final List<ISystem> systems = new ArrayList<>();
 
     private boolean initialized = false;
@@ -79,6 +87,8 @@ public final class Tengoku implements Runnable, AutoCloseable {
     private float lightOrbitAngle = 0.0f;
 
     public Tengoku() {
+        client = new Client();
+
         Path appDirectory = AppPaths.getAppDirectory();
 
         try {
@@ -144,7 +154,7 @@ public final class Tengoku implements Runnable, AutoCloseable {
         systems.add(new FreeFlyControllerSystem(world, input));
 
         Entity camera = createCamera();
-        Entity player = createPlayer();
+        player = createPlayer();
 
         entityHierarchy.setParent(player, camera, false);
 
@@ -243,6 +253,12 @@ public final class Tengoku implements Runnable, AutoCloseable {
     }
 
     public void init() {
+        try {
+            client.connect("127.0.0.1", 5000, "Tester " + UUID.randomUUID());
+        } catch (IOException e) {
+            LOGGER.warn("Failed to connect to server", e);
+        }
+
         for (Entity entity : world.query(TransformComponent.class)) {
             TransformComponent transform = world.getComponent(entity, TransformComponent.class);
             transform.savePreviousState();
@@ -316,6 +332,9 @@ public final class Tengoku implements Runnable, AutoCloseable {
             transform.savePreviousState();
         }
 
+        client.update();
+        syncRemotePlayers();
+
         for (ISystem system : systems) {
             system.update((float) time.getFixedDeltaTime());
         }
@@ -338,6 +357,12 @@ public final class Tengoku implements Runnable, AutoCloseable {
             }
         }
 
+        TransformComponent transform = Objects.requireNonNull(world.getComponent(player, TransformComponent.class));
+        Vector3f position = transform.worldPosition();
+        Vector3f angles = transform.worldRotation().getEulerAnglesYXZ(new Vector3f());
+
+        client.sendPosition(position.x, position.y, position.z, angles.y, angles.x);
+
         time.completeTick();
         input.endTick();
     }
@@ -355,11 +380,51 @@ public final class Tengoku implements Runnable, AutoCloseable {
         }
     }
 
+    private void syncRemotePlayers() {
+        Map<Integer, RemotePlayer> players = client.getPlayers();
+
+        removeMissingPlayers(players);
+
+        for (int id : players.keySet()) {
+            updateRemotePlayer(id, players.get(id));
+        }
+    }
+
+    private void removeMissingPlayers(Map<Integer, RemotePlayer> players) {
+        for (int id : List.copyOf(remoteEntities.keySet())) {
+            if (!players.containsKey(id)) {
+                world.removeEntity(remoteEntities.remove(id));
+            }
+        }
+    }
+
+    private void updateRemotePlayer(int id, RemotePlayer player) {
+        Entity entity = remoteEntities.get(id);
+        boolean isNew = entity == null;
+
+        if (isNew) {
+            entity = createPlayer();
+            remoteEntities.put(id, entity);
+        }
+
+        Vector3dc position = player.getPosition();
+        TransformComponent transform = world.getComponent(entity, TransformComponent.class);
+        assert transform != null;
+        transform.setPosition((float) position.x(), (float) position.y(), (float) position.z());
+        transform.setRotation(new Quaternionf().rotationY(player.getYaw()).rotateX(player.getPitch()));
+
+        if (isNew) {
+            transform.savePreviousState();
+        }
+    }
+
     @Override
     public void close() {
         LOGGER.debug("Closing Tengoku");
 
         initialized = false;
+
+        client.close();
 
         optionsManager.write();
         renderer.close();
